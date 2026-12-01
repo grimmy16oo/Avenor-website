@@ -1,0 +1,13 @@
+import { useState } from 'react';
+import { Check, ChevronDown, ChevronUp, Mic2, ShieldCheck } from 'lucide-react';
+
+export default function VoiceLedgerPanel({ notify, language = 'en' }: { notify:(message:string)=>void; language?:'bn'|'en' }) {
+  const [recording,setRecording] = useState(false); const [expanded,setExpanded] = useState(false); const bangla = language === 'bn';
+  const finish = () => { setRecording(false); notify(bangla ? 'ভয়েস নোট তৈরি হয়েছে। খসড়াটি দেখে নিন।' : 'Voice note captured. Review the draft entry.'); };
+  return <section className={'panel home-voice-panel' + (recording ? ' is-recording' : '') + (expanded ? ' is-expanded' : ' is-compact')} id="voice-ledger" aria-labelledby="home-voice-title">
+    <div className="home-voice-top"><div className="home-voice-copy"><span className="home-voice-kicker"><Mic2 size={14}/> {bangla ? 'ভয়েস লেজার' : 'VOICE LEDGER'}</span><h2 id="home-voice-title">{bangla ? 'কথা বলেই হিসাব লিখুন' : 'A sale, simply spoken.'}</h2><p>{bangla ? 'বাংলা বা ইংরেজিতে বিক্রি ও খরচ বলুন, সংরক্ষণের আগে দেখে নিন।' : 'Log a sale or expense in Bangla or English. Review it before it joins your books.'}</p></div>
+      <div className="home-voice-actions"><button className="voice-expand-button" type="button" onClick={() => setExpanded(value => !value)} aria-expanded={expanded} aria-label={expanded ? (bangla ? 'সংক্ষিপ্ত করুন' : 'Collapse voice ledger') : (bangla ? 'বিস্তারিত দেখুন' : 'Expand voice ledger')}>{expanded ? <ChevronUp size={17}/> : <ChevronDown size={17}/>}</button><button className="home-voice-button" type="button" onClick={() => recording ? finish() : setRecording(true)} aria-pressed={recording}><span>{recording ? <Check size={17}/> : <Mic2 size={17}/>}</span>{recording ? (bangla ? 'শেষ করুন' : 'Finish voice entry') : (bangla ? 'বলুন' : 'Start voice entry')}</button></div>
+    </div>
+    <div className="home-voice-details"><div className="home-voice-prompts"><div><span>{bangla ? 'বাংলায় বলুন' : 'IN BANGLA'}</span><b>“রহিম স্টোর ২,৫০০ টাকা দিয়েছে”</b></div><div><span>{bangla ? 'ইংরেজিতে বলুন' : 'IN ENGLISH'}</span><b>“Rahim Store paid 2,500 taka.”</b></div></div><div className="home-voice-control"><div className="voice-waveform" aria-hidden="true">{Array.from({ length:25 },(_,index) => <i key={index} style={{'--wave-index':index,'--wave-height':(12 + (index % 6) * 5) + 'px'} as React.CSSProperties}/>)}</div><div className="home-voice-privacy"><ShieldCheck size={14}/>{recording ? (bangla ? 'শুনছি · খসড়া দেখতে চাপ দিন' : 'Listening · tap to review your draft') : (bangla ? 'আপনার অনুমতি ছাড়া কিছু সংরক্ষণ হয় না' : 'Nothing is saved without your review')}</div></div></div>
+  </section>;
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" fill="none">
+  <defs>
+    <linearGradient id="cover" x1="124" y1="312" x2="553" y2="453" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#73977E"/><stop offset="1" stop-color="#456D55"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="347" y1="342" x2="633" y2="481" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFDF5"/><stop offset="1" stop-color="#E5E9D8"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="247" y1="92" x2="381" y2="237" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#AFC9AE"/><stop offset="1" stop-color="#6E987C"/>
+    </linearGradient>
+    <filter id="shadow" x="40" y="267" width="671" height="272" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="13"/>
+    </filter>
+  </defs>
+  <ellipse cx="376" cy="466" rx="292" ry="28" fill="#536D58" opacity=".12" filter="url(#shadow)"/>
+
+  <!-- Quiet sprig rising behind the books -->
+  <path d="M310 360c-7-94 3-177 53-258M352 207c-42-11-65-39-72-82 45 5 77 31 82 74M364 165c31-15 52-42 59-82-40 13-62 38-66 75M339 275c-47-3-79-21-102-57 45-4 79 11 103 47M373 244c40-16 67-43 81-82-45 13-74 37-87 76" stroke="#456D55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M286 128c18 20 39 38 63 53M422 102c-18 20-38 37-63 51M237 218c28 10 53 24 75 43M454 179c-21 18-42 34-66 47" stroke="#73977E" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+  <path d="M278 123c-6-31-30-51-68-59 3 38 24 65 63 76M413 91c13-29 39-44 77-44-11 36-36 59-76 61M230 218c-29-17-60-15-93 4 26 27 58 34 95 16M452 174c20-27 50-37 87-30-17 33-44 50-84 47" fill="url(#leaf)" stroke="#456D55" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M216 66c18 26 36 48 57 67M490 53c-18 21-36 38-68 58M146 223c28 2 54 7 82 16M529 145c-25 12-48 25-74 40" stroke="#456D55" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+
+  <!-- Book stack -->
+  <path d="m108 379 204-80 183 62-211 83-176-65Z" fill="#8EAA91" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m108 379 176 65v35l-176-66v-34Z" fill="#55795F" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m284 444 211-83v35l-211 83v-35Z" fill="#6F9275" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m94 425 202-78 184 63-211 82-175-67Z" fill="#52775D" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m94 425 175 67v34L94 459v-34Z" fill="#3F654C" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m269 492 211-82v34l-211 82v-34Z" fill="#66896D" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m82 466 202-78 181 63-211 81-172-66Z" fill="url(#cover)" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m82 466 172 66v30L82 496v-30Z" fill="#456D55" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m254 532 211-81v30l-211 81v-30Z" fill="#63866B" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m113 475 141 54M274 528l166-64" stroke="#C9D7C3" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+
+  <!-- Open ledger -->
+  <path d="m282 368 139-57c21-9 42-9 62 0l170 77-157 99c-22 14-48 16-73 7l-141-51v-75Z" fill="url(#paper)" stroke="#345542" stroke-width="5" stroke-linejoin="round"/>
+  <path d="m282 368 142 44v82l-142-51v-75Z" fill="#F8F7EB" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m424 412 229-24-157 99c-22 14-48 16-72 7v-82Z" fill="#F0F1E4" stroke="#345542" stroke-width="4" stroke-linejoin="round"/>
+  <path d="m306 382 94 29M306 401l94 29M306 420l94 29M449 423l155-19M449 442l129-16M449 460l101-13" stroke="#A8B7A5" stroke-width="3" stroke-linecap="round"/>
+  <path d="M424 412v82" stroke="#345542" stroke-width="4"/>
+  <path d="m300 361 107-42M445 400l190-19" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+</svg>

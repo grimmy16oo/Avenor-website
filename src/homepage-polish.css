@@ -1,0 +1,147 @@
+:root {
+  --avenor-sage: #cbd3bf;
+  --avenor-sand: #e5dac0;
+  --avenor-clay: #cf9175;
+  --avenor-blue: #b7c7cd;
+  --avenor-cream: #f0ede1;
+  --avenor-espresso: #30271d;
+  --avenor-green: #2e5a40;
+}
+
+/* One dependable UI face, with Instrument Serif reserved for display type. */
+.dashboard-page,
+.dashboard-page *,
+.landing-page,
+.landing-page * {
+  font-family: 'IBM Plex Mono', 'Hind Siliguri', monospace !important;
+}
+.dashboard-page h1,
+.dashboard-page h2,
+.dashboard-page h3,
+.dashboard-page h1 *,
+.dashboard-page h2 *,
+.dashboard-page h3 *,
+.dashboard-page .metric-value,
+.dashboard-page .quick-card-copy b,
+.dashboard-page .chart-footer b,
+.landing-page h1,
+.landing-page h2,
+.landing-page h3,
+.landing-page h1 *,
+.landing-page h2 *,
+.landing-page h3 *,
+.landing-page .landing-brand,
+.landing-page .landing-card-head b,
+.landing-page .landing-balance>strong,
+.landing-page .landing-feature-card h3,
+.landing-page .story-step>b,
+.landing-page .story-card h3 {
+  font-family: 'Instrument Serif', 'Hind Siliguri', serif !important;
+  font-weight: 400;
+}
+
+/* Carry the metric-card colors into the rest of the dashboard. */
+.dashboard-page .needs-attention {
+  background: var(--avenor-cream);
+  box-shadow: inset 0 0 0 1px #ded7c8;
+}
+.dashboard-page .attention-icon { background: var(--avenor-sand); color: #795f3e; }
+.dashboard-page .attention-item.low { background: #e1e7d8; color: var(--avenor-green); }
+.dashboard-page .attention-item.overdue { background: #f0dfd6; color: #87513e; }
+.dashboard-page .attention-item.low:hover { background: #d7e0ce; }
+.dashboard-page .attention-item.overdue:hover { background: #e8d0c4; }
+.dashboard-page .attention-item.low>svg:first-child { color: #58724e; }
+.dashboard-page .attention-item.overdue>svg:first-child { color: #a8664d; }
+
+.dashboard-page .chart-panel,
+.dashboard-page .transactions-panel { background: #fbfaf6 !important; }
+.dashboard-page .chart-panel { border: 1px solid #e7e2d7 !important; }
+.dashboard-page .chart .recharts-cartesian-grid line { stroke: #dedbd0; }
+.dashboard-page .chart .recharts-area:nth-of-type(2) .recharts-area-curve { stroke: #bf8469 !important; }
+.dashboard-page .legend-expenses { background: var(--avenor-clay); }
+.dashboard-page .range-toggle { background: #e9e5da; }
+.dashboard-page .range-toggle button.selected { background: var(--avenor-sage); color: #263326; }
+.dashboard-page .chart-footer { border-color: #e5e0d5; }
+.dashboard-page .chart-footer .positive-note { color: var(--avenor-green); }
+
+.dashboard-page .home-voice-panel {
+  background: linear-gradient(115deg, #e8ece8 0%, #e5ebed 55%, #d9e3e5 100%) !important;
+  border: 1px solid #d4dedf !important;
+}
+.dashboard-page .home-voice-prompts>div { background: #f8f7f1; }
+.dashboard-page .home-voice-button { background: var(--avenor-green); color: #fffdf7; }
+.dashboard-page .home-voice-button:hover { background: #234732; }
+.dashboard-page .voice-expand-button { background: #d3dedc; color: #344b43; }
+
+.dashboard-page .sale-card { background: var(--avenor-sage); }
+.dashboard-page .expense-card { background: #efd9cc; }
+.dashboard-page .expense-card .quick-card-art { color: #925a43; }
+.dashboard-page .voice-card-link { background: var(--avenor-blue); }
+.dashboard-page .voice-card-link .quick-card-art { color: #405e69; }
+.dashboard-page .inventory-card-link { background: var(--avenor-sand); }
+.dashboard-page .quick-card-plus { background: #fbfaf6; color: var(--avenor-espresso); }
+.dashboard-page .quick-showcase-card:hover .quick-card-plus { background: var(--avenor-espresso); color: #fffdf7; }
+
+.dashboard-page .dues-total { background: #e1e6d8; }
+.dashboard-page .dashboard-due-row { background: #f0ede1; }
+.dashboard-page .dashboard-due-row:hover { background: #e8e3d5; }
+.dashboard-page .due-whatsapp { background: #dce6d6; color: #35583d; }
+.dashboard-page .due-mark-paid { background: #f0dfd6; color: #81533f; }
+.dashboard-page .profile-readiness { background: #e2e9e9; color: #354d50; }
+.dashboard-page .profile-readiness:hover { background: #d7e1e2; }
+.dashboard-page .readiness-mark { background: var(--avenor-blue); color: #354f59; }
+.dashboard-page .readiness-progress i { background: #c5d1d0; }
+.dashboard-page .readiness-progress i::after { background: var(--avenor-green); }
+.dashboard-page .transactions-panel .data-table th { background: #eeeadd; }
+.dashboard-page .transactions-panel .table-icon.expense,
+.dashboard-page .transactions-panel .type-pill.expense { background: #f0dfd6; color: #87513e; }
+.dashboard-page .transactions-panel .type-pill { background: #e1e7d8; color: #35583d; }
+
+/* The public landing page uses the same sage, sand, clay, and blue family. */
+.landing-page { background: #f5f4ee !important; }
+.landing-page .landing-hero,
+.landing-page .landing-features { background: #f5f4ee !important; }
+.landing-page .landing-intro { background: #f0ede1 !important; }
+.landing-page .landing-feature-card { background: var(--avenor-sage) !important; }
+.landing-page .landing-feature-card:nth-child(2) { background: var(--avenor-sand) !important; }
+.landing-page .landing-feature-card:nth-child(3) { background: var(--avenor-blue) !important; }
+.landing-page .feature-icon { background: #fbfaf6; color: var(--avenor-green); }
+.landing-page .landing-feature-card:nth-child(2) .feature-icon { color: #865740; }
+.landing-page .landing-feature-card:nth-child(3) .feature-icon { color: #405e69; }
+.landing-page .landing-partners { background: #e1e7d8 !important; }
+.landing-page .partner-pills span { background: #f5f4ee9c; border-color: #aebca8; }
+.landing-page .landing-chip-row span { background: #f0ede1cc; border-color: #c7cbb9; color: #596858; }
+.landing-page .landing-chip-row span:nth-child(2) { background: #e1e7d8; border-color: #aab99f; color: #35583d; }
+.landing-page .landing-card-head { background: #e1e7d8; }
+.landing-page .landing-hero-card { border-color: #d5ddce; background: #fbfaf6 !important; }
+.landing-page .landing-nav { background: transparent !important; backdrop-filter: none; box-shadow: none; }
+.landing-page .landing-nav-wrap { position: absolute; }
+.landing-page .landing-links { gap: clamp(16px, 2vw, 28px); }
+.landing-page .landing-links a { font-size: 11px; }
+.landing-page .landing-menu-toggle { background: transparent; }
+.landing-page .landing-enter { background: var(--avenor-green) !important; color: #fffdf7 !important; }
+.landing-page .landing-enter:hover { background: #234732 !important; }
+.landing-page .landing-footer { background: #f0ede1 !important; }
+
+.app-shell .topbar,
+.app-shell .topbar-main {
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.app-shell .workspace-nav-link { font-size: 11px; }
+
+.dashboard-page :focus-visible,
+.landing-page :focus-visible { outline-color: var(--avenor-green); }
+
+@media (max-width: 760px) {
+  .dashboard-page .needs-attention { align-items: stretch; }
+  .dashboard-page .attention-item { min-height: 52px; }
+  .landing-page .landing-feature-card:nth-child(1) { background: var(--avenor-sage) !important; }
+  .landing-page .landing-feature-card:nth-child(2) { background: var(--avenor-sand) !important; }
+  .landing-page .landing-feature-card:nth-child(3) { background: var(--avenor-blue) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page *, .landing-page * { scroll-behavior: auto !important; }
+}

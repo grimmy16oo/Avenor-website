@@ -4,10 +4,11 @@ import { Check, ChevronDown, ChevronRight, Mic2, ShieldCheck } from 'lucide-reac
 import { BDT, type Transaction } from '../data/mockData';
 import { Heading } from '../components/ui/shared';
 
-type Props = { notify:(message:string)=>void; language:'bn'|'en'; transactions:Transaction[] };
+type Props = { notify:(message:string)=>void; language:'bn'|'en'; transactions:Transaction[]; embedded?:boolean };
 
-export default function Voice({notify,language,transactions}:Props) {
+export default function Voice({notify,language,transactions,embedded=false}:Props) {
   const [recording,setRecording]=useState(false);
+  const [recognitionLanguage,setRecognitionLanguage]=useState<'bn'|'en'>(language);
   const navigate=useNavigate();
   const bn=language==='bn';
   const copy=bn?{
@@ -18,7 +19,7 @@ export default function Voice({notify,language,transactions}:Props) {
     details:'লেনদেনের তথ্য',customer:'ক্রেতা / প্রাপক',items:'ধরন',total:'মোট টাকা',paid:'পেমেন্ট পদ্ধতি',due:'তারিখ',review:'লেনদেন দেখুন',
     captured:'ভয়েস নোট নেওয়া হয়েছে। খসড়া এন্ট্রি দেখে নিন。'
   }:{
-    eyebrow:'HANDS-FREE BOOKKEEPING',title:'Voice ledger',sub:'Say it naturally. Review your entry before it’s saved.',
+    eyebrow:'HANDS-FREE BOOKKEEPING',title:'Voice ledger',sub:'Say it naturally. Review your entry before it’ saved.',
     listening:'Listening…',ready:'Ready when you are',say:'Say the sale or expense details in Bangla or English.',tap:'Tap the microphone and tell Avenor what happened.',
     stop:'Stop recording',start:'Start recording',language:'RECOGNITION LANGUAGE',privacy:'Your voice is only used to create a draft entry.',
     example:'Recent transaction',exampleSub:'The latest entry saved in your ledger',sample:'LIVE DATA',said:'DESCRIPTION',
@@ -29,8 +30,8 @@ export default function Voice({notify,language,transactions}:Props) {
   const details=latest?[[copy.customer,latest.person],[copy.items,bn?(latest.type==='sale'?'আয়':'ব্যয়'):(latest.type==='sale'?'Income':'Expense')],[copy.total,BDT(latest.amount)],[copy.paid,latest.paymentMethod],[copy.due,latest.date]]:[];
 
   return <>
-    <Heading eyebrow={copy.eyebrow} title={copy.title} sub={copy.sub}/>
-    <section className="voice-layout">
+    {!embedded&&<Heading eyebrow={copy.eyebrow} title={copy.title} sub={copy.sub}/>}
+    <section id={embedded?undefined:'voice-ledger'} className={`voice-layout${embedded?' embedded-voice-layout':''}`}>
       <div className="panel voice-card">
         <div className="voice-orb"><span><Mic2 size={30}/></span></div>
         <h2>{recording?copy.listening:copy.ready}</h2>
@@ -38,7 +39,11 @@ export default function Voice({notify,language,transactions}:Props) {
         <button className={`record-button ${recording?'recording':''}`} onClick={()=>{setRecording(!recording);if(recording)notify(copy.captured)}}>
           {recording?<span className="record-stop"/>:<Mic2 size={19}/>} {recording?copy.stop:copy.start}
         </button>
-        <div className="language-select"><span>{copy.language}</span><button className={bn?'selected-lang':''}>বাংলা {bn&&<Check size={14}/>} {!bn&&<ChevronDown size={14}/>}</button><button className={!bn?'selected-lang':''}>English {!bn&&<Check size={14}/>} {bn&&<ChevronDown size={14}/>}</button></div>
+        <div className="language-select" role="group" aria-label={copy.language}>
+          <span>{copy.language}</span>
+          <button type="button" className={recognitionLanguage==='bn'?'selected-lang':''} aria-pressed={recognitionLanguage==='bn'} onClick={()=>setRecognitionLanguage('bn')}>বাংলা {recognitionLanguage==='bn'&&<Check size={14}/>}</button>
+          <button type="button" className={recognitionLanguage==='en'?'selected-lang':''} aria-pressed={recognitionLanguage==='en'} onClick={()=>setRecognitionLanguage('en')}>English {recognitionLanguage==='en'&&<Check size={14}/>}</button>
+        </div>
         <div className="privacy-note"><ShieldCheck size={16}/> {copy.privacy}</div>
       </div>
       <div className="panel voice-example">

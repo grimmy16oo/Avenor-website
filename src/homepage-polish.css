@@ -13,7 +13,7 @@
 .dashboard-page *,
 .landing-page,
 .landing-page * {
-  font-family: 'IBM Plex Mono', 'Hind Siliguri', monospace !important;
+  font-family: 'Roboto Mono',  monospace !important;
 }
 .dashboard-page h1,
 .dashboard-page h2,
@@ -36,7 +36,7 @@
 .landing-page .landing-feature-card h3,
 .landing-page .story-step>b,
 .landing-page .story-card h3 {
-  font-family: 'Instrument Serif', 'Hind Siliguri', serif !important;
+  font-family: 'Instrument Serif',  serif !important;
   font-weight: 400;
 }
 

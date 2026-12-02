@@ -20,9 +20,10 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { BDT, cashflow, type CustomerDue, type PaymentMethod, type Transaction } from "../data/mockData";
-import { Heading, Metric, TransactionTable } from "../components/ui/shared";
+import { BDT, cashflow, type CustomerDue, type PaymentMethod, type SupplierPayable, type Transaction } from "../data/mockData";
+import { Heading, Metric } from "../components/ui/shared";
 import CashFlowChart from "../components/CashFlowChart";
+import VoicePage from "./VoicePage";
 
 type DashboardProps = {
   language: "bn" | "en";
@@ -33,6 +34,7 @@ type DashboardProps = {
   setRange: (s: string) => void;
   sales: Transaction[];
   dues: CustomerDue[];
+  payables: SupplierPayable[];
   recordDuePayment: (name:string,amount:number,method?:PaymentMethod)=>void;
 };
 const overdueDays = (value: string) => Number.parseInt(value, 10) || 0;
@@ -46,12 +48,14 @@ export default function Dashboard({
   setRange,
   sales,
   dues,
+  payables,
   recordDuePayment,
 }: DashboardProps) {
   const metricsRef = useRef<HTMLDivElement>(null);
   const duesStripRef = useRef<HTMLDivElement>(null);
   const isBangla = language === "bn";
   const dueTotal = dues.reduce((sum, due) => sum + due.amount, 0);
+  const payableTotal = payables.reduce((sum, payable) => sum + payable.amount, 0);
   const sortedDues = useMemo(
     () =>
       [...dues].sort(
@@ -61,10 +65,46 @@ export default function Dashboard({
   );
   const rangeMultiplier =
     range === "30D" ? 30 / 7 : range === "3M" ? 13 : range === "1Y" ? 52 : 1;
+  const periodStart = new Date();
+  periodStart.setDate(periodStart.getDate() - (range === "30D" ? 30 : range === "3M" ? 90 : range === "1Y" ? 365 : 7));
+  const periodTransactions = sales.filter((tx) => new Date(`${tx.dateKey}T00:00:00`) >= periodStart);
+  const periodSales = periodTransactions.filter((tx) => tx.type === "sale").reduce((sum, tx) => sum + tx.amount, 0);
+  const periodPurchases = periodTransactions.filter((tx) => tx.type === "purchase").reduce((sum, tx) => sum + tx.amount, 0);
+  const periodExpenses = periodTransactions.filter((tx) => tx.type === "expense").reduce((sum, tx) => sum + tx.amount, 0);
   const netCashFlow = Math.round(
     cashflow.reduce((sum, day) => sum + day.sales - day.expenses, 0) *
       rangeMultiplier,
   );
+  const exportCashFlowReport = () => {
+    if (periodTransactions.length === 0) {
+      notify(isBangla ? 'এই সময়সীমায় কোনো লেনদেন নেই।' : 'There are no transactions in this period to export.');
+      return;
+    }
+    const headers = isBangla
+      ? ['তারিখ', 'বিবরণ', 'ক্রেতা / প্রাপক', 'ধরন', 'পরিমাণ', 'পেমেন্ট পদ্ধতি']
+      : ['Date', 'Description', 'Customer / Payee', 'Type', 'Amount (BDT)', 'Payment method'];
+    const escapeCsv = (value: string | number) => `"${String(value).replaceAll('"', '""')}"`;
+    const rows = periodTransactions.map((tx) => [
+      tx.dateKey,
+      tx.title,
+      tx.person,
+      isBangla
+        ? tx.type === 'sale' ? 'বিক্রয়' : tx.type === 'purchase' ? 'ক্রয়' : 'খরচ'
+        : tx.type,
+      tx.amount,
+      tx.paymentMethod,
+    ]);
+    const csv = '\uFEFF' + [headers, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `avenor-cash-flow-${range.toLowerCase()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    notify(isBangla ? 'নগদ প্রবাহের CSV রিপোর্ট ডাউনলোড হয়েছে।' : 'Cash flow CSV report downloaded.');
+  };
   const rangeName =
     range === "7D"
       ? isBangla
@@ -130,7 +170,7 @@ export default function Dashboard({
       }
     : {
         greeting: "Good morning, Maya",
-        subtitle: "Here’s what’s happening with your business today.",
+        subtitle: "Here's what's happening with your business today.",
         recordSale: "Record sale",
         addExpense: "Add expense",
         voiceEntry: "Voice entry",
@@ -165,7 +205,7 @@ export default function Dashboard({
         remind: "WhatsApp remind",
         markPaid: "Mark paid",
         readiness: "Profile readiness",
-        readinessSub: "Continue your Credit & Trust profile",
+        readinessSub: "Review document completeness and verified business records",
         recent: "Recent transactions",
         latest: "Your latest business activity",
         viewTransactions: "View all transactions",
@@ -254,8 +294,8 @@ export default function Dashboard({
           />
           <Metric
             title={copy.supplierPayables}
-            value={BDT(18600)}
-            change={isBangla ? "৪ সরবরাহকারী" : "4 suppliers"}
+            value={BDT(payableTotal)}
+            change={isBangla ? `${payables.length} সরবরাহকারী` : `${payables.length} suppliers`}
             trend="neutral"
             icon={Landmark}
             hint={copy.payable}
@@ -279,6 +319,21 @@ export default function Dashboard({
           <ChevronRight size={22} />
         </button>
       </div>
+
+      <section className="panel dashboard-pl-summary" aria-label="Profit and loss summary">
+        <div className="dashboard-pl-heading">
+          <div><span className="eyebrow">FINANCIAL OVERVIEW</span><h2>Profit &amp; loss</h2><p>Recorded activity · {rangeName}</p></div>
+          <NavLink to="/ledger" className="text-link">Open ledger <ArrowUpRight size={14}/></NavLink>
+        </div>
+        <div className="dashboard-pl-grid">
+          <div><small>Sales revenue</small><b>{BDT(periodSales)}</b></div>
+          <div><small>Purchases</small><b>{BDT(periodPurchases)}</b></div>
+          <div><small>Operating expenses</small><b>{BDT(periodExpenses)}</b></div>
+          <div className="dashboard-pl-net"><small>Net operating result</small><b>{BDT(periodSales-periodPurchases-periodExpenses)}</b></div>
+          <div><small>Receivables</small><b>{BDT(dueTotal)}</b></div>
+          <div><small>Payables</small><b>{BDT(payableTotal)}</b></div>
+        </div>
+      </section>
 
       <section className="needs-attention" aria-labelledby="attention-title">
         <div className="attention-heading">
@@ -359,7 +414,8 @@ export default function Dashboard({
           </span>
           <button
             className="text-link"
-            onClick={() => notify(copy.cashFlowReport)}
+            onClick={exportCashFlowReport}
+            type="button"
           >
             {copy.viewReport} <ArrowUpRight size={14} />
           </button>
@@ -426,7 +482,14 @@ export default function Dashboard({
               <Plus size={19} />
             </span>
           </button>
-          <NavLink className="quick-showcase-card voice-card-link" to="/voice">
+          <NavLink
+            className="quick-showcase-card voice-card-link"
+            to="/app#voice-ledger"
+            onClick={(event) => {
+              event.preventDefault();
+              document.getElementById("voice-ledger")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          >
             <span className="quick-card-top">
               03 <span>VOICE LEDGER</span>
             </span>
@@ -472,6 +535,16 @@ export default function Dashboard({
             </span>
           </NavLink>
         </div>
+      </section>
+
+      <div className="section-head dashboard-voice-heading">
+        <div>
+          <h2>{isBangla ? "ভয়েস লেজার" : "Voice Ledger"}</h2>
+          <p>{isBangla ? "কথায় লেনদেন যোগ করুন এবং সংরক্ষণের আগে পর্যালোচনা করুন।" : "Record a transaction by voice, then review it before saving."}</p>
+        </div>
+      </div>
+      <section id="voice-ledger" className="dashboard-voice-workspace" aria-label={isBangla ? "ভয়েস লেজার" : "Voice Ledger"}>
+        <VoicePage embedded language={language} transactions={sales} notify={notify} />
       </section>
 
       <div className="content-grid dashboard-support-grid">
@@ -555,22 +628,6 @@ export default function Dashboard({
         <ArrowUpRight size={17} />
       </NavLink>
 
-      <section className="panel transactions-panel">
-        <div className="section-head">
-          <div>
-            <h2>{copy.recent}</h2>
-            <p>{copy.latest}</p>
-          </div>
-          <NavLink className="text-link" to="/ledger">
-            {copy.viewTransactions} <ArrowUpRight size={14} />
-          </NavLink>
-        </div>
-        <TransactionTable
-          rows={sales.slice(0, 4)}
-          language={language}
-          className="dashboard-transaction-table"
-        />
-      </section>
       <div className="footer-note">
         Avenor <span>·</span> {copy.businessFinance}
       </div>

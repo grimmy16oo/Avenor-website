@@ -195,7 +195,7 @@ img, svg, video, canvas { max-width:100%; }
 .page-heading p,
 .welcome-line p {
   color:#5B6860!important;
-  font-family:'IBM Plex Mono','Hind Siliguri',monospace!important;
+  font-family:'Roboto Mono',monospace!important;
   font-size:clamp(13px,1.4vw,16px)!important;
   font-weight:400;
   line-height:1.65!important;
@@ -271,7 +271,7 @@ b,strong,th,button,.btn,.workspace-nav-link,.landing-links a,
 }
 
 .topbar-language { flex:0 0 auto; margin-left:auto; }
-.app-shell[lang="bn"] .workspace-top-nav { font-family:'Hind Siliguri','IBM Plex Mono',monospace; }
+.app-shell[lang="bn"] .workspace-top-nav { font-family:'Roboto Mono',monospace; }
 @media (max-width:760px) {
   .topbar-language { position:absolute; z-index:2; top:50%; right:66px; margin:0; transform:translateY(-50%); }
   .topbar-language button { min-width:34px; min-height:30px; padding-inline:7px; }
@@ -309,17 +309,17 @@ b,strong,th,button,.btn,.workspace-nav-link,.landing-links a,
 }
 .credit-hero .score-inner small {
   color:#758477!important;
-  font:500 9px/1.3 'IBM Plex Mono','Hind Siliguri',monospace!important;
+  font:500 9px/1.3 'Roboto Mono',monospace!important;
   letter-spacing:.13em;
 }
 .credit-hero .score-inner strong {
   color:#304c39!important;
-  font:400 clamp(42px,4.2vw,62px)/1 'Instrument Serif','Hind Siliguri',serif!important;
+  font:400 clamp(42px,4.2vw,62px)/1 'Instrument Serif',serif!important;
   letter-spacing:-.035em;
 }
 .credit-hero .score-inner span {
   color:#66836d!important;
-  font:400 11px/1.4 'IBM Plex Mono','Hind Siliguri',monospace!important;
+  font:400 11px/1.4 'Roboto Mono',monospace!important;
   letter-spacing:.02em;
 }
 @media (max-width:760px) {

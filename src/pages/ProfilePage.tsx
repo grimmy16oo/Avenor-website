@@ -1,8 +1,19 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowUpRight, BriefcaseBusiness, Check, ChevronRight, CircleDollarSign, LogIn, LogOut, Mail, Settings, ShieldCheck, ShoppingCart, UserCheck, Wallet, X } from 'lucide-react';
-import { BDT } from '../data/mockData';
+import { useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ArrowUpRight, BriefcaseBusiness, Check, ChevronRight, CircleDollarSign, FileCheck2, LogIn, LogOut, Mail, Settings, ShieldCheck, ShoppingCart, UserCheck, Wallet, X } from 'lucide-react';
+import {
+  BDT,
+  type CustomerDue,
+  type PortfolioAccessLog,
+  type Product,
+  type ShareLink,
+  type SupplierPayable,
+  type Transaction,
+  type VaultDocument,
+} from '../data/mockData';
 import { Heading, Info } from '../components/ui/shared';
 import type { UserProfile } from '../App';
+import PortfolioPage from './PortfolioPage';
 
 type Props = {
   notify: (message: string) => void;
@@ -12,9 +23,38 @@ type Props = {
   updateUser: (patch: Partial<UserProfile>) => void;
   onSignIn: (details?: { name?: string; email?: string }) => void;
   onSignOut: () => void;
+  transactions: Transaction[];
+  items: Product[];
+  dues: CustomerDue[];
+  payables: SupplierPayable[];
+  documents: VaultDocument[];
+  shareLinks: ShareLink[];
+  setShareLinks: Dispatch<SetStateAction<ShareLink[]>>;
+  accessLogs: PortfolioAccessLog[];
+  setAccessLogs: Dispatch<SetStateAction<PortfolioAccessLog[]>>;
 };
 
-export default function Profile({ notify, language, setLanguage, user, updateUser, onSignIn, onSignOut }: Props) {
+export default function Profile({
+  notify,
+  language,
+  setLanguage,
+  user,
+  updateUser,
+  onSignIn,
+  onSignOut,
+  transactions,
+  items,
+  dues,
+  payables,
+  documents,
+  shareLinks,
+  setShareLinks,
+  accessLogs,
+  setAccessLogs,
+}: Props) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const activeTab = tabParam === 'portfolio' ? tabParam : 'profile';
   const [draft, setDraft] = useState<UserProfile>(user);
   const [editing, setEditing] = useState(false);
   const [notifications, setNotifications] = useState(true);
@@ -84,13 +124,52 @@ export default function Profile({ notify, language, setLanguage, user, updateUse
   return <>
     <Heading
       eyebrow={bn ? 'আপনার অ্যাকাউন্ট' : 'YOUR PROFILE'}
-      title={bn ? 'ব্যবহারকারীর প্রোফাইল' : 'User & business profile'}
-      sub={bn ? 'আপনার ব্যক্তিগত তথ্য, ব্যবসা ও পছন্দসমূহ পরিচালনা করুন।' : 'Manage your personal account, business details, and preferences.'}
+      title={activeTab === 'portfolio' ? 'SME Profile' : 'User & business profile'}
+      sub={bn ? 'আপনার ব্যক্তিগত তথ্য, ব্যবসা, পোর্টফোলিও ও পছন্দসমূহ পরিচালনা করুন।' : 'Manage your account, business details, and shareable SME portfolio.'}
       action={<div className="button-row">
-        <button className="btn btn-quiet" onClick={startEdit}><Settings size={16} /> {bn ? 'প্রোফাইল সম্পাদনা' : 'Edit profile'}</button>
+        <div className="tabs profile-section-tabs" role="tablist" aria-label="Profile sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'profile'}
+            className={activeTab === 'profile' ? 'active' : ''}
+            onClick={() => setSearchParams({}, { replace: true })}
+          >
+            <UserCheck size={14} /> {bn ? 'প্রোফাইল' : 'Profile'}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'portfolio'}
+            className={activeTab === 'portfolio' ? 'active' : ''}
+            onClick={() => setSearchParams({ tab: 'portfolio' }, { replace: true })}
+          >
+            <BriefcaseBusiness size={14} /> {bn ? 'পোর্টফোলিও' : 'SME Profile'}
+          </button>
+        </div>
+        {activeTab === 'profile' && <button className="btn btn-quiet" onClick={startEdit}><Settings size={16} /> {bn ? 'প্রোফাইল সম্পাদনা' : 'Edit profile'}</button>}
         <button className="btn btn-quiet profile-signout-btn" onClick={onSignOut}><LogOut size={16} /> {bn ? 'সাইন আউট' : 'Sign out'}</button>
       </div>}
     />
+
+    {activeTab === 'portfolio' ? (
+      <PortfolioPage
+        embedded
+        language={language}
+        user={user}
+        transactions={transactions}
+        items={items}
+        dues={dues}
+        payables={payables}
+        documents={documents}
+        shareLinks={shareLinks}
+        setShareLinks={setShareLinks}
+        accessLogs={accessLogs}
+        setAccessLogs={setAccessLogs}
+        notify={notify}
+      />
+    ) : (
+      <>
 
     <section className="panel profile-hero">
       <div className="business-avatar"><img src={avatarSrc} alt={user.name} /></div>
@@ -123,7 +202,7 @@ export default function Profile({ notify, language, setLanguage, user, updateUse
         <div className="section-head">
           <div>
             <h2>{bn ? 'ব্যবসার সারসংক্ষেপ' : 'Business snapshot'}</h2>
-            <p>{bn ? 'আজকের আর্থিক চিত্র' : 'Today’s financial overview'}</p>
+            <p>{bn ? 'আজকের আর্থিক চিত্র' : 'Today’ financial overview'}</p>
           </div>
           <span className="sample-tag">{bn ? 'আজ' : 'TODAY'}</span>
         </div>
@@ -231,6 +310,8 @@ export default function Profile({ notify, language, setLanguage, user, updateUse
           <button className="btn btn-primary" onClick={() => setPrivacyOpen(false)}>{bn ? 'বুঝেছি' : 'Got it'}</button>
         </section>
       </div>
+    )}
+      </>
     )}
   </>;
 }

@@ -227,7 +227,7 @@
 .dues-list-row .due-person { min-width:0; display:grid; gap:6px; }
 .dues-list-row .due-person b { font-size:14px; }
 .dues-list-row .due-person small { font-size:11px; }
-.age-pill { justify-self:start; white-space:nowrap; border-radius:999px; padding:8px 11px; background:#e0e9df; color:#6e7d72; font:10px 'DM Mono',monospace; }
+.age-pill { justify-self:start; white-space:nowrap; border-radius:999px; padding:8px 11px; background:#e0e9df; color:#6e7d72; font:10px 'Roboto Mono',monospace; }
 .age-pill.overdue { background:#f0e8da; color:#977648; }
 .dues-list-row>strong { white-space:nowrap; color:#294436; font:400 23px 'Instrument Serif',serif; }
 .dues-list-row>.btn { min-width:138px; }

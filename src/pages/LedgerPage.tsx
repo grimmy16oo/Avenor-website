@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Activity, CalendarDays, Check, ChevronDown, Download, FileText, MoreHorizontal, Plus, Search, TrendingDown, TrendingUp, X } from 'lucide-react';
-import { BDT, type PaymentMethod, type Transaction } from '../data/mockData';
+import { Activity, AlertTriangle, CalendarDays, Check, ChevronDown, Download, FileText, MoreHorizontal, Plus, Search, ShieldCheck, TrendingDown, TrendingUp, X } from 'lucide-react';
+import { BDT, type PaymentMethod, type Transaction, type VerificationTier } from '../data/mockData';
 import { Heading, Metric } from '../components/ui/shared';
 
 type TypeFilter = 'all'|'income'|'expense';
 type LedgerProps = {
   language:'bn'|'en';
-  setModal:(kind:'sale'|'expense')=>void;
+  setModal:(kind:'sale'|'expense'|'purchase')=>void;
   sales:Transaction[];
   setSales:Dispatch<SetStateAction<Transaction[]>>;
   range:string;
@@ -49,22 +49,55 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
   const queryText = query.trim().toLowerCase();
   const rows = useMemo(() => sales
     .filter(withinRange)
-    .filter(transaction => typeFilter === 'all' || (typeFilter === 'income' ? transaction.type === 'sale' : transaction.type === 'expense'))
+    .filter(transaction => typeFilter === 'all' || (typeFilter === 'income' ? transaction.type === 'sale' : transaction.type !== 'sale'))
     .filter(transaction => methodFilter === 'All' || transaction.paymentMethod === methodFilter)
     .filter(transaction => !queryText || (transaction.title + ' ' + transaction.person).toLowerCase().includes(queryText))
     .sort((a,b) => b.dateKey.localeCompare(a.dateKey)),[sales,typeFilter,methodFilter,queryText,cutoff]);
 
   const incomeTotal = rangeRows.filter(row => row.type === 'sale').reduce((sum,row) => sum + row.amount,0);
-  const expenseTotal = rangeRows.filter(row => row.type === 'expense').reduce((sum,row) => sum + row.amount,0);
+  const expenseTotal = rangeRows.filter(row => row.type !== 'sale').reduce((sum,row) => sum + row.amount,0);
   const filteredIncome = rows.filter(row => row.type === 'sale').reduce((sum,row) => sum + row.amount,0);
-  const filteredExpense = rows.filter(row => row.type === 'expense').reduce((sum,row) => sum + row.amount,0);
+  const filteredExpense = rows.filter(row => row.type !== 'sale').reduce((sum,row) => sum + row.amount,0);
   const filteredNet = filteredIncome - filteredExpense;
   const allLaneRows=[
     {key:'income' as const,title:isBn?'আয়':'Incoming',type:'sale' as const,entries:rows.filter(row=>row.type==='sale'),total:filteredIncome,icon:<TrendingUp size={17}/>},
-    {key:'expense' as const,title:isBn?'ব্যয়':'Outgoing',type:'expense' as const,entries:rows.filter(row=>row.type==='expense'),total:filteredExpense,icon:<TrendingDown size={17}/>}
+    {key:'expense' as const,title:isBn?'ব্যয়':'Purchases & expenses',type:'expense' as const,entries:rows.filter(row=>row.type!=='sale'),total:filteredExpense,icon:<TrendingDown size={17}/>}
   ];
   const laneRows=typeFilter==='income'?allLaneRows.slice(0,1):typeFilter==='expense'?allLaneRows.slice(1):allLaneRows;
-  const rangeLabel = range === '7D' ? 'Last 7 days' : range === '30D' ? 'Last 30 days' : range === '3M' ? 'Last 3 months' : 'Last year';
+  const duplicateKeys = useMemo(() => {
+    const seen = new Set<string>();
+    const dups = new Set<string>();
+    sales.forEach((tx) => {
+      const sig = `${tx.person.toLowerCase()}|${tx.amount}|${tx.dateKey}`;
+      if (seen.has(sig)) dups.add(tx.id);
+      seen.add(sig);
+    });
+    return dups;
+  }, [sales]);
+
+  const setVerification = (id: string, tier: VerificationTier, note: string) => {
+    const nowLabel = new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
+    setSales((current) =>
+      current.map((tx) =>
+        tx.id === id
+          ? {
+              ...tx,
+              verificationStatus: tier,
+              auditTrail: [...(tx.auditTrail || []), { at: nowLabel, action: tier, note }],
+            }
+          : tx,
+      ),
+    );
+    setSelected((current) =>
+      current && current.id === id
+        ? {
+            ...current,
+            verificationStatus: tier,
+            auditTrail: [...(current.auditTrail || []), { at: nowLabel, action: tier, note }],
+          }
+        : current,
+    );
+  };
   const copy = isBn ? {
     title:'লেনদেন',sub:'আপনার ব্যবসার সব আয় ও খরচ এক জায়গায়।',sale:'বিক্রি লিখুন',expense:'খরচ যোগ করুন',income:'মোট আয়',expenses:'মোট খরচ',net:'নিট নগদ প্রবাহ',
     selectedPeriod:'নির্বাচিত সময়',all:'সব',incomeTab:'আয়',expenseTab:'খরচ',search:'বিবরণ বা ক্রেতা খুঁজুন',dateRange:'সময়সীমা',payment:'পেমেন্ট মাধ্যম',
@@ -92,11 +125,17 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
   const startDelete = (transaction:Transaction) => { setSelected(transaction); setDialogMode('delete'); setMenuId(null); };
   const closeDialog = () => { setDialogMode(null); setSelected(null); setDraft(null); };
   const updateDraft = <K extends keyof Transaction>(key:K,value:Transaction[K]) => setDraft(current => current ? {...current,[key]:value} : current);
+  const rangeLabel = range === '7D' ? 'Last 7 days' : range === '30D' ? 'Last 30 days' : range === '3M' ? 'Last 3 months' : 'Last year';
   const saveEdit = (event:FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!draft) return;
-    setSales(current => current.map(transaction => transaction.id === draft.id ? draft : transaction));
-    setSelected(draft);
+    const nowLabel = new Intl.DateTimeFormat('en-BD', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date());
+    const updated: Transaction = {
+      ...draft,
+      auditTrail: [...(draft.auditTrail || []), { at: nowLabel, action: 'Edited', note: 'Updated via Ledger editor' }],
+    };
+    setSales(current => current.map(transaction => transaction.id === updated.id ? updated : transaction));
+    setSelected(updated);
     setDialogMode('view');
   };
   const removeTransaction = () => {
@@ -119,7 +158,7 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
   const printLedger = () => window.print();
 
   return <div className="ledger-page">
-    <Heading eyebrow="YOUR BOOKS" title={typeFilter==='expense'?(isBn?copy.expenseTab:'Expenses'):copy.title} sub={typeFilter==='expense'&&!isBn?'A chronological record of business expenses.':copy.sub} action={<div className="button-row ledger-header-actions"><button onClick={() => setModal('sale')} className="btn btn-primary transaction-sale-cta"><Plus size={17}/>{copy.sale}</button><button onClick={() => setModal('expense')} className="btn transaction-expense-cta"><Plus size={17}/>{copy.expense}</button></div>}/>
+    <Heading eyebrow="YOUR BOOKS" title={typeFilter==='expense'?(isBn?copy.expenseTab:'Purchases & expenses'):copy.title} sub={typeFilter==='expense'&&!isBn?'A chronological record of business purchases and expenses.':copy.sub} action={<div className="button-row ledger-header-actions"><button onClick={() => setModal('sale')} className="btn btn-primary transaction-sale-cta"><Plus size={17}/>{copy.sale}</button><button onClick={() => setModal('purchase')} className="btn btn-quiet"><Plus size={17}/>Purchase</button><button onClick={() => setModal('expense')} className="btn transaction-expense-cta"><Plus size={17}/>{copy.expense}</button></div>}/>
 
     <div className="ledger-stats transaction-kpis">
       <Metric title={copy.income + ' · ' + range} value={BDT(incomeTotal)} change={copy.selectedPeriod} trend="up" icon={TrendingUp} hint={copy.periodHint} image="/assets/transaction-income.jpg"/>
@@ -147,6 +186,13 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
 
       <div className="ledger-result-summary"><div><b>{copy.showing} {rows.length}</b> {copy.entries}<span>·</span>{rangeLabel}</div><div className="ledger-filtered-totals"><span>{copy.filteredTotals}</span><b className="positive-amount">+{BDT(filteredIncome)}</b><b className="negative-amount">−{BDT(filteredExpense)}</b><b>{BDT(filteredNet)}</b></div></div>
 
+      {duplicateKeys.size > 0 && (
+        <div className="integrity-alert" style={{ margin: '0 0 14px' }}>
+          <AlertTriangle size={15} />
+          <span>Data integrity notice: {duplicateKeys.size} potential duplicate transaction(s) detected (matching counterparty, amount & date).</span>
+        </div>
+      )}
+
       <div className={`ledger-lanes${laneRows.length===1?' single-lane':''}`}>
         {laneRows.map(lane=><section className={`ledger-lane ${lane.key}`} key={lane.key} aria-label={lane.title}>
           <header className="ledger-lane-head"><span className="ledger-lane-icon">{lane.icon}</span><div><h3>{lane.title}</h3><p>{lane.entries.length} {copy.entries}</p></div><b>{BDT(lane.total)}</b></header>
@@ -158,7 +204,19 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
                   {menuId===transaction.id&&<div className="transaction-row-menu"><button onClick={()=>startView(transaction)}>{copy.view}</button><button onClick={()=>startEdit(transaction)}>{copy.edit}</button><button className="delete-action" onClick={()=>startDelete(transaction)}>{copy.delete}</button></div>}
                 </div>
               </div>
-              <div className="ledger-entry-foot"><span className={'type-pill ' + transaction.type}>{transaction.type==='sale'?copy.incomeTab:copy.expenseKind}</span><span className={'payment-method-pill method-' + transaction.paymentMethod.toLowerCase()}>{transaction.paymentMethod}</span><b className={'ledger-entry-amount amount ' + (transaction.type==='sale'?'sale':'expense')}>{transaction.type==='sale'?'+':'-'}{BDT(transaction.amount)}</b></div>
+              <div className="ledger-entry-foot">
+                <span className={'type-pill ' + transaction.type}>
+                  {transaction.type === 'sale' ? copy.incomeTab : transaction.type === 'purchase' ? 'Purchase' : copy.expenseKind}
+                </span>
+                <span className={'payment-method-pill method-' + transaction.paymentMethod.toLowerCase()}>{transaction.paymentMethod}</span>
+                <span className={`verif-badge ${transaction.verificationStatus || 'user-submitted'}`}>
+                  {transaction.verificationStatus || 'user-submitted'}
+                </span>
+                {duplicateKeys.has(transaction.id) && (
+                  <span className="verif-badge warn">Duplicate?</span>
+                )}
+                <b className={'ledger-entry-amount amount ' + (transaction.type==='sale'?'sale':'expense')}>{transaction.type==='sale'?'+':'-'}{BDT(transaction.amount)}</b>
+              </div>
             </article>):<div className="ledger-lane-empty"><Search size={19}/><b>{copy.noRows}</b></div>}
           </div>
         </section>)}
@@ -168,7 +226,34 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
     {selected&&dialogMode&&<div className="transaction-dialog-backdrop" onClick={closeDialog}>
       <section className="transaction-dialog" role="dialog" aria-modal="true" aria-labelledby="transaction-dialog-title" onClick={event => event.stopPropagation()}>
         <header className="transaction-dialog-head"><div><span className="eyebrow">{selected.type==='sale'?copy.incomeTab:copy.expenseKind}</span><h2 id="transaction-dialog-title">{dialogMode==='delete'?copy.deleteQuestion:dialogMode==='edit'?copy.edit:copy.transactionDetails}</h2></div><button className="icon-btn" onClick={closeDialog} aria-label={copy.close}><X size={17}/></button></header>
-        {dialogMode==='view'&&<div className="transaction-detail-grid"><span>{copy.description}</span><b>{selected.title}</b><span>{copy.customer}</span><b>{selected.person}</b><span>{copy.date}</span><b>{selected.date}</b><span>{copy.method}</span><b>{selected.paymentMethod}</b><span>{copy.amount}</span><b>{(selected.type==='sale'?'+':'−')+BDT(selected.amount)}</b><div className="transaction-dialog-buttons"><button className="btn btn-quiet" onClick={() => startEdit(selected)}>{copy.edit}</button><button className="btn transaction-delete-button" onClick={() => setDialogMode('delete')}>{copy.delete}</button></div></div>}
+        {dialogMode==='view'&&<div className="transaction-detail-grid">
+          <span>{copy.description}</span><b>{selected.title}</b>
+          <span>{copy.customer}</span><b>{selected.person}</b>
+          <span>{copy.date}</span><b>{selected.date}</b>
+          <span>{copy.method}</span><b>{selected.paymentMethod}</b>
+          <span>{copy.amount}</span><b>{(selected.type==='sale'?'+':'−')+BDT(selected.amount)}</b>
+          <span>Verification</span><b className={`verif-badge ${selected.verificationStatus || 'user-submitted'}`}>{selected.verificationStatus || 'user-submitted'}</b>
+          {selected.invoiceNo && <><span>Invoice #</span><b>{selected.invoiceNo}</b></>}
+          <div className="verif-actions-row">
+            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setVerification(selected.id, 'externally-matched', 'Matched with MFS / Bank statement')}>
+              <ShieldCheck size={13} /> Match MFS/Bank
+            </button>
+            <button type="button" className="btn btn-quiet btn-sm" onClick={() => setVerification(selected.id, 'counterparty-confirmed', 'Confirmed by buyer/supplier')}>
+              <Check size={13} /> Counterparty confirm
+            </button>
+          </div>
+          {selected.auditTrail && selected.auditTrail.length > 0 && (
+            <div className="audit-trail-box">
+              <small>Modification & Verification Audit Trail</small>
+              <ul>
+                {selected.auditTrail.map((entry, idx) => (
+                  <li key={idx}><b>{entry.action}</b> · {entry.at}{entry.note ? ` — ${entry.note}` : ''}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="transaction-dialog-buttons"><button className="btn btn-quiet" onClick={() => startEdit(selected)}>{copy.edit}</button><button className="btn transaction-delete-button" onClick={() => setDialogMode('delete')}>{copy.delete}</button></div>
+        </div>}
         {dialogMode==='edit'&&draft&&<form className="transaction-edit-form" onSubmit={saveEdit}>
           <label>{copy.description}<input required value={draft.title} onChange={event => updateDraft('title',event.target.value)}/></label>
           <label>{copy.customer}<input required value={draft.person} onChange={event => updateDraft('person',event.target.value)}/></label>

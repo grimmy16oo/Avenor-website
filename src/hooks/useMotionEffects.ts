@@ -7,6 +7,7 @@ const revealTargets = [
   '.voice-layout', '.profile-hero', '.preferences', '.panel', '.metric-card', '.dues-list-row', '.factor',
   '.step-row', '.verify-item', '.snapshot-metric', '.preference-row', '.parsed-row',
   '.needs-attention', '.attention-item', '.dashboard-due-row', '.profile-readiness',
+  '.portfolio-stat-card',
   '.inventory-product-card', '.inventory-selected-panel',
   '.landing-hero-card', '.landing-hero-title', '.landing-chip-row', '.landing-section-heading', '.landing-feature-card', '.landing-metric',
 ].join(',');

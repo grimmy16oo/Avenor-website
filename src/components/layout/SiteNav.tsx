@@ -1,36 +1,55 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpRight, ChevronDown, LogIn, LogOut, Menu, User, X } from 'lucide-react';
+import { ArrowUpRight, Bell, BriefcaseBusiness, Check, ChevronDown, LogIn, LogOut, Menu, User, X } from 'lucide-react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
-import type { UserProfile } from '../../App';
+import type { AppNotification, UserProfile } from '../../context/AvenorStore';
 
 const links = [
   ['/app', 'HOME'],
   ['/ledger', 'TRANSACTIONS'],
-  ['/voice', 'VOICE LEDGER'],
   ['/inventory', 'INVENTORY'],
-  ['/credit', 'CREDIT'],
+  ['/documents', 'DOCUMENT'],
+  ['/capital', 'CAPITAL'],
 ] as const;
-
 const bnLabels: Record<string, string> = {
   '/app': 'হোম',
   '/ledger': 'লেনদেন',
-  '/voice': 'ভয়েস লেজার',
   '/inventory': 'ইনভেন্টরি',
-  '/credit': 'ক্রেডিট',
+  '/documents': 'ডকুমেন্ট',
+  '/capital': 'মূলধন ও ইনভয়েস',
+  '/dues': 'বকেয়া ও দেনা',
+  '/portfolio': 'এসএমই পোর্টফোলিও',
+  '/voice': 'ভয়েস এন্ট্রি',
+  '/credit': 'প্রস্তুতি ও আস্থা',
 };
 
 type SiteNavProps = {
   workspace?: boolean;
+  workspaceLayout?: boolean;
   language?: 'bn' | 'en';
   user?: UserProfile;
   onSignIn?: (details?: { name?: string; email?: string }) => void;
   onSignOut?: () => void;
+  notifications?: AppNotification[];
+  markAllNotificationsRead?: () => void;
+  markNotificationRead?: (id: string) => void;
 };
 
-export default function SiteNav({ workspace = false, language = 'en', user, onSignIn, onSignOut }: SiteNavProps) {
+export default function SiteNav({
+  workspace = false,
+  workspaceLayout = false,
+  language = 'en',
+  user,
+  onSignIn,
+  onSignOut,
+  notifications = [],
+  markAllNotificationsRead,
+  markNotificationRead,
+}: SiteNavProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const unreadCount = notifications.filter((n) => !n.read).length;
   const [nameInput, setNameInput] = useState(user?.name || 'Maya Akter');
   const [emailInput, setEmailInput] = useState(user?.email || 'maya@avenorboutique.bd');
   const profileRef = useRef<HTMLDivElement>(null);
@@ -73,7 +92,7 @@ export default function SiteNav({ workspace = false, language = 'en', user, onSi
   const firstName = (user?.name || 'Maya').trim().split(' ')[0];
 
   return <>
-    <header className="landing-nav-wrap">
+    <header className={`landing-nav-wrap${workspaceLayout ? ' workspace-nav' : ''}`}>
       <div className="landing-nav">
         <Link to="/" className="landing-brand" aria-label="Avenor home">
           <span className="landing-brand-mark"><img src="/assets/avenor-logo.jpeg" alt="" /></span>
@@ -82,13 +101,25 @@ export default function SiteNav({ workspace = false, language = 'en', user, onSi
 
         <nav className={menuOpen ? 'landing-links open' : 'landing-links'} aria-label="Main navigation">
           {links.map(([to, label]) => {
-            const active = location.pathname === to;
+            const active = location.pathname === to || (workspace && location.pathname === '/' && to === '/app');
             return <NavLink key={to} to={to} aria-current={active ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{bn ? bnLabels[to] : label}</NavLink>;
           })}
         </nav>
 
         <div className="nav-corner-actions">
           {!workspace && <Link to="/app" className="landing-enter">{bn ? 'অ্যাপে প্রবেশ করুন' : 'ENTER APP'} <ArrowUpRight size={15} /></Link>}
+
+          {workspace && (
+            <button
+              type="button"
+              className="nav-notif-btn"
+              aria-label="Notifications"
+              onClick={() => setNotifOpen(true)}
+            >
+              <Bell size={16} />
+              {unreadCount > 0 && <span className="nav-notif-dot">{unreadCount}</span>}
+            </button>
+          )}
 
           {user && (
             user.signedIn ? (
@@ -125,7 +156,20 @@ export default function SiteNav({ workspace = false, language = 'en', user, onSi
                       }}
                     >
                       <User size={14} />
-                      <span>{bn ? 'প্রোফাইল দেখুন ও সম্পাদনা' : 'Profile & edit details'}</span>
+                      <span>{bn ? 'প্রোফাইল দেখুন ও সম্পাদনা' : 'Profile'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-profile-item"
+                      aria-current={location.pathname === '/profile' && location.search.includes('tab=portfolio') ? 'page' : undefined}
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate('/profile?tab=portfolio');
+                      }}
+                    >
+                      <BriefcaseBusiness size={14} />
+                      <span>SME Profile</span>
                     </button>
                     <button
                       type="button"
@@ -164,6 +208,49 @@ export default function SiteNav({ workspace = false, language = 'en', user, onSi
         </div>
       </div>
     </header>
+
+    {notifOpen && (
+      <div className="notif-drawer-backdrop" onClick={() => setNotifOpen(false)}>
+        <aside className="notif-drawer" role="dialog" aria-modal="true" aria-label="Notifications" onClick={(e) => e.stopPropagation()}>
+          <div className="notif-drawer-head">
+            <div>
+              <span className="eyebrow">NOTIFICATIONS</span>
+              <h3>Activity & Reminders</h3>
+            </div>
+            <div className="notif-head-actions">
+              {unreadCount > 0 && markAllNotificationsRead && (
+                <button type="button" className="btn btn-quiet btn-sm" onClick={markAllNotificationsRead}>
+                  <Check size={13} /> Mark read
+                </button>
+              )}
+              <button type="button" className="icon-btn" onClick={() => setNotifOpen(false)} aria-label="Close notifications">
+                <X size={17} />
+              </button>
+            </div>
+          </div>
+          <div className="notif-list">
+            {notifications.map((n) => (
+              <button
+                key={n.id}
+                type="button"
+                className={`notif-item ${n.read ? 'read' : 'unread'}`}
+                onClick={() => {
+                  setNotifOpen(false);
+                  markNotificationRead?.(n.id);
+                  navigate(typeof n.to === 'string' && n.to.startsWith('/') ? n.to : '/app');
+                }}
+              >
+                <div className="notif-item-top">
+                  <strong>{n.title}</strong>
+                  <small>{n.time}</small>
+                </div>
+                <p>{n.detail}</p>
+              </button>
+            ))}
+          </div>
+        </aside>
+      </div>
+    )}
 
     {signInOpen && (
       <div className="modal-backdrop" onClick={() => setSignInOpen(false)}>

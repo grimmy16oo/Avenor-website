@@ -1333,6 +1333,23 @@ h1 *,h2 *,h3 *,h4 *,h5 *,h6 *,
 
 /* Keep ScrollStory scroll-driven animations active on tablets and phones too. */
 @media(max-width:900px) {
+  .landing-story {
+    overflow-x: clip!important;
+  }
+  .landing-story .story-stage {
+    padding: 64px 20px!important;
+  }
+  .landing-story .landing-section-inner {
+    width: 100%!important;
+    max-width: 100%!important;
+  }
+  .landing-story .story-step {
+    grid-template-columns: auto minmax(0, 1fr) 10px!important;
+    gap: 12px!important;
+  }
+  .landing-story .story-step>span {
+    white-space: nowrap;
+  }
   .landing-story .story-card {
     translate: 0 var(--story-card-y, 0px)!important;
     rotate: var(--story-card-rotate, 0deg)!important;
@@ -1355,6 +1372,33 @@ h1 *,h2 *,h3 *,h4 *,h5 *,h6 *,
   }
   .landing-story .story-progress {
     display: block!important;
+  }
+}
+@media(max-width:760px) {
+  .landing-story .landing-story-copy h2 {
+    font-size: clamp(36px, 9.5vw, 48px)!important;
+  }
+  .credit-hero .score-dial {
+    width: 164px!important;
+    height: 164px!important;
+    padding: 9px!important;
+  }
+  .credit-hero .score-inner {
+    gap: 3px!important;
+    padding: 14px!important;
+  }
+  .credit-hero .score-inner small {
+    font-size: 7.5px!important;
+    letter-spacing: .1em!important;
+    line-height: 1.2!important;
+  }
+  .credit-hero .score-inner strong {
+    font-size: 34px!important;
+    line-height: 1!important;
+  }
+  .credit-hero .score-inner span {
+    font-size: 9px!important;
+    line-height: 1.25!important;
   }
 }
 @media(prefers-reduced-motion:reduce) {

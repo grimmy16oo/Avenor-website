@@ -2069,3 +2069,139 @@ h1 *,h2 *,h3 *,h4 *,h5 *,h6 *,
   to { opacity: 1; }
 }
 
+/* Lightweight GPU-only animations (transform & opacity only, zero blur cost). */
+[data-reveal="pending"] {
+  opacity: 0!important;
+  filter: none!important;
+  transform: translate3d(0, 26px, 0) scale(.975)!important;
+  transition: opacity 600ms cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms),
+    transform 650ms cubic-bezier(.22, 1, .36, 1) var(--reveal-delay, 0ms)!important;
+}
+[data-reveal="visible"] {
+  opacity: 1!important;
+  filter: none!important;
+  transform: translate3d(0, 0, 0) scale(1)!important;
+}
+.dashboard-metrics .metric-card:nth-child(1),
+.inventory-card-grid .inventory-product-card:nth-child(1) { --reveal-delay: 0ms; }
+.dashboard-metrics .metric-card:nth-child(2),
+.inventory-card-grid .inventory-product-card:nth-child(2) { --reveal-delay: 65ms; }
+.dashboard-metrics .metric-card:nth-child(3),
+.inventory-card-grid .inventory-product-card:nth-child(3) { --reveal-delay: 130ms; }
+.dashboard-metrics .metric-card:nth-child(4),
+.inventory-card-grid .inventory-product-card:nth-child(4) { --reveal-delay: 195ms; }
+.dashboard-metrics .metric-card:nth-child(5),
+.inventory-card-grid .inventory-product-card:nth-child(5) { --reveal-delay: 260ms; }
+
+.modal-card.checkbook-modal {
+  animation: checkbook-pop 320ms cubic-bezier(.22, 1, .36, 1) both!important;
+}
+.checkbook-stamp-svg {
+  animation: stamp-press 420ms cubic-bezier(.22, 1, .36, 1) 180ms both!important;
+}
+@keyframes checkbook-pop {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes stamp-press {
+  from { opacity: 0; transform: scale(1.42) rotate(-12deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.checkbook-method-pill:active,
+.inventory-filter-pills button:active,
+.transaction-tabs button:active,
+.nav-profile-item:active {
+  transform: scale(.96)!important;
+}
+
+.home-voice-panel.is-recording .home-voice-button > span,
+.record-button.recording {
+  animation: mic-pulse 2.2s ease-in-out infinite;
+}
+@keyframes mic-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: .88; }
+}
+
+@media(hover:hover) {
+  .dashboard-metrics .metric-card,
+  .transaction-kpis .metric-card,
+  .inventory-kpis .metric-card,
+  .dues-kpis .metric-card {
+    transition: transform 280ms cubic-bezier(.22, 1, .36, 1), box-shadow 280ms ease!important;
+  }
+  .dashboard-metrics .metric-card:hover,
+  .transaction-kpis .metric-card:hover,
+  .inventory-kpis .metric-card:hover,
+  .dues-kpis .metric-card:hover {
+    transform: translate3d(0, -5px, 0)!important;
+    box-shadow: 0 16px 36px rgba(28, 38, 32, .11)!important;
+  }
+  .metric-card .metric-hero-img {
+    transition: transform 420ms cubic-bezier(.22, 1, .36, 1);
+    will-change: transform;
+  }
+  .metric-card:hover .metric-hero-img {
+    transform: scale(1.045);
+  }
+  .inventory-card-art > svg,
+  .feature-stack .landing-feature-card .feature-icon {
+    transition: transform 280ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .inventory-product-card:hover .inventory-card-art > svg {
+    transform: scale(1.1) rotate(-4deg);
+  }
+  .feature-stack .landing-feature-card:hover .feature-icon {
+    transform: translateY(-50%) scale(1.07);
+  }
+  .btn,
+  .due-whatsapp,
+  .due-mark-paid,
+  .text-link {
+    transition: transform 200ms cubic-bezier(.22, 1, .36, 1), background-color 200ms ease, box-shadow 200ms ease, color 200ms ease!important;
+  }
+  .btn:hover,
+  .due-whatsapp:hover,
+  .due-mark-paid:hover {
+    transform: translate3d(0, -2px, 0)!important;
+    box-shadow: 0 8px 20px rgba(28, 38, 32, .10)!important;
+  }
+  .btn svg,
+  .text-link svg {
+    transition: transform 200ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .btn:hover svg,
+  .text-link:hover svg {
+    transform: translate(2px, -1px);
+  }
+  .dues-list-row .avatar,
+  .dashboard-due-row .avatar {
+    transition: transform 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .dues-list-row:hover .avatar,
+  .dashboard-due-row:hover .avatar {
+    transform: scale(1.08);
+  }
+}
+
+.btn:active {
+  transform: scale(.96)!important;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .modal-card.checkbook-modal,
+  .checkbook-stamp-svg,
+  .home-voice-panel.is-recording .home-voice-button > span,
+  .record-button.recording {
+    animation: none!important;
+  }
+  .metric-card:hover .metric-hero-img,
+  .inventory-product-card:hover .inventory-card-art > svg,
+  .btn:hover,
+  .btn:hover svg,
+  .text-link:hover svg {
+    transform: none!important;
+  }
+}
+

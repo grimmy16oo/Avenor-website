@@ -1,6 +1,72 @@
+import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { ArrowDownLeft, ArrowUpRight, ShoppingBag } from 'lucide-react';
 import { BDT } from '../../data/mockData';
+
+function AnimatedValue({ value }: { value: string }) {
+  const [display, setDisplay] = useState(value);
+  const elRef = useRef<HTMLSpanElement>(null);
+  const hasAnimated = useRef(false);
+
+  useEffect(() => {
+    const el = elRef.current;
+    const match = value.match(/^([^\d]*)([\d,]+(?:\.\d+)?)(.*)$/);
+    if (!el || !match || hasAnimated.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplay(value);
+      return;
+    }
+    const [, prefix, numRaw, suffix] = match;
+    const target = Number(numRaw.replace(/,/g, ''));
+    if (!Number.isFinite(target) || target <= 0) {
+      setDisplay(value);
+      return;
+    }
+
+    const hasCommas = numRaw.includes(',');
+    const padLen = !hasCommas && numRaw.startsWith('0') ? numRaw.length : 0;
+    const duration = 850;
+    let frame = 0;
+
+    const startCount = () => {
+      if (hasAnimated.current) return;
+      hasAnimated.current = true;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const current = Math.round(target * eased);
+        const formatted = hasCommas
+          ? current.toLocaleString('en-BD')
+          : padLen
+            ? String(current).padStart(padLen, '0')
+            : String(current);
+        setDisplay(`${prefix}${formatted}${suffix}`);
+        if (t < 1) frame = window.requestAnimationFrame(tick);
+        else setDisplay(value);
+      };
+      frame = window.requestAnimationFrame(tick);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          observer.disconnect();
+          window.setTimeout(startCount, 120);
+        }
+      }, { threshold: 0.1 });
+      observer.observe(el);
+      return () => {
+        observer.disconnect();
+        if (frame) window.cancelAnimationFrame(frame);
+      };
+    }
+
+    startCount();
+    return () => { if (frame) window.cancelAnimationFrame(frame); };
+  }, [value]);
+
+  return <span ref={elRef}>{display}</span>;
+}
 
 export function Heading({eyebrow,title,sub,action}:{eyebrow?:string,title:string,sub:string,action?:React.ReactNode}){
   const words=title.split(' ');
@@ -8,7 +74,7 @@ export function Heading({eyebrow,title,sub,action}:{eyebrow?:string,title:string
 }
 
 export function Metric({title,value,change,trend,icon:Icon,hint,detail,image}:{title:string,value:string,change:string,trend:string,icon:any,hint:string,detail?:string,image?:string}){
-  return <section className="panel metric-card">{image?<div className="metric-illustration" aria-hidden="true"><img src={image} alt="" className="metric-hero-img" /></div>:<div className="metric-illustration metric-illustration-icon" aria-hidden="true"><Icon className="metric-hero-icon" /></div>}<div className="metric-info"><div className="metric-top"><span>{title}</span></div><div className="metric-value">{value}</div><div className="metric-bottom"><span className={`change ${trend}`}>{trend==='up'?<ArrowUpRight size={13}/>:trend==='down'?<ArrowDownLeft size={13}/>:null}{change}</span><span>{hint}</span></div>{detail&&<div className="metric-detail">{detail}</div>}</div></section>;
+  return <section className="panel metric-card">{image?<div className="metric-illustration" aria-hidden="true"><img src={image} alt="" className="metric-hero-img" /></div>:<div className="metric-illustration metric-illustration-icon" aria-hidden="true"><Icon className="metric-hero-icon" /></div>}<div className="metric-info"><div className="metric-top"><span>{title}</span></div><div className="metric-value"><AnimatedValue value={value}/></div><div className="metric-bottom"><span className={`change ${trend}`}>{trend==='up'?<ArrowUpRight size={13}/>:trend==='down'?<ArrowDownLeft size={13}/>:null}{change}</span><span>{hint}</span></div>{detail&&<div className="metric-detail">{detail}</div>}</div></section>;
 }
 
 export function TransactionTable({rows,language='en',className=''}:{rows:any[],language?:'bn'|'en',className?:string}){

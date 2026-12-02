@@ -7,6 +7,7 @@ const revealTargets = [
   '.voice-layout', '.profile-hero', '.preferences', '.panel', '.metric-card', '.dues-list-row', '.factor',
   '.step-row', '.verify-item', '.snapshot-metric', '.preference-row', '.parsed-row',
   '.needs-attention', '.attention-item', '.dashboard-due-row', '.profile-readiness',
+  '.inventory-product-card', '.inventory-selected-panel',
   '.landing-hero-card', '.landing-hero-title', '.landing-chip-row', '.landing-section-heading', '.landing-feature-card', '.landing-metric',
 ].join(',');
 
@@ -18,44 +19,69 @@ export function useMotionEffects() {
     const page = document.querySelector<HTMLElement>('.route-transition');
     if (!page) return;
 
-    const pageBlocks = page.closest('.app-shell')
-      ? [...page.querySelectorAll<HTMLElement>(':scope > *')]
-      : [];
-    const nodes = [...new Set([...pageBlocks, ...page.querySelectorAll<HTMLElement>(revealTargets)])];
-    nodes.forEach((node, index) => {
-      node.dataset.reveal = 'pending';
-      node.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 55}ms`);
-      const staggerItems = node.matches('.metric-grid, .ledger-stats, .content-grid, .feature-grid, .story-step-list, .dues-list, .verify-grid')
-        ? [...node.children]
+    const observedNodes = new Set<HTMLElement>();
+    const scrollCardsSet = new Set<HTMLElement>();
+    let parallaxTargets: HTMLElement[] = [];
+    let scrollCards: HTMLElement[] = [];
+
+    const observer = !reducedMotion && 'IntersectionObserver' in window
+      ? new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            (entry.target as HTMLElement).dataset.reveal = 'visible';
+            observer?.unobserve(entry.target);
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' })
+      : null;
+
+    const registerElements = () => {
+      const pageBlocks = page.closest('.app-shell')
+        ? [...page.querySelectorAll<HTMLElement>(':scope > *')]
         : [];
-      staggerItems.forEach((child, itemIndex) => {
-        (child as HTMLElement).style.setProperty('--item-delay', `${itemIndex * 75}ms`);
+      const nodes = [...new Set([...pageBlocks, ...page.querySelectorAll<HTMLElement>(revealTargets)])];
+      nodes.forEach((node, index) => {
+        if (observedNodes.has(node)) return;
+        observedNodes.add(node);
+
+        const staggerItems = node.matches('.metric-grid, .ledger-stats, .content-grid, .feature-grid, .story-step-list, .dues-list, .verify-grid, .inventory-card-grid')
+          ? [...node.children]
+          : [];
+        staggerItems.forEach((child, itemIndex) => {
+          (child as HTMLElement).style.setProperty('--item-delay', `${itemIndex * 65}ms`);
+        });
+
+        if (reducedMotion || !observer) {
+          node.dataset.reveal = 'visible';
+          return;
+        }
+
+        node.dataset.reveal = 'pending';
+        node.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 55}ms`);
+        observer.observe(node);
       });
+
+      parallaxTargets = [...page.querySelectorAll<HTMLElement>('.welcome-line, .credit-hero, .profile-hero, .voice-orb')];
+      scrollCards = [...page.querySelectorAll<HTMLElement>('.panel, .metric-card, .landing-feature-card, .inventory-product-card')];
+      scrollCards.forEach((card, index) => {
+        if (!scrollCardsSet.has(card)) {
+          scrollCardsSet.add(card);
+          card.classList.add('scroll-card');
+          card.style.setProperty('--scroll-card-order', String(index));
+        }
+      });
+    };
+
+    registerElements();
+
+    const mutObserver = new MutationObserver(() => {
+      registerElements();
+      updateParallax();
     });
-
-    if (reducedMotion || !('IntersectionObserver' in window)) {
-      nodes.forEach(node => { node.dataset.reveal = 'visible'; });
-      return;
-    }
-
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        (entry.target as HTMLElement).dataset.reveal = 'visible';
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -36px 0px' });
-    nodes.forEach(node => observer.observe(node));
+    mutObserver.observe(page, { childList: true, subtree: true });
 
     let frame = 0;
-    const parallaxTargets = [...page.querySelectorAll<HTMLElement>('.welcome-line, .credit-hero, .profile-hero, .voice-orb')];
-    const scrollCards = [...page.querySelectorAll<HTMLElement>('.panel, .metric-card, .landing-feature-card')];
-    scrollCards.forEach((card, index) => {
-      card.classList.add('scroll-card');
-      card.style.setProperty('--scroll-card-order', String(index));
-    });
     const updateParallax = () => {
-      if (frame) return;
+      if (reducedMotion || frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
         parallaxTargets.forEach(node => {
@@ -82,7 +108,8 @@ export function useMotionEffects() {
     updateParallax();
 
     return () => {
-      observer.disconnect();
+      mutObserver.disconnect();
+      observer?.disconnect();
       window.removeEventListener('scroll', updateParallax);
       scrollCards.forEach(card => {
         card.classList.remove('scroll-card');

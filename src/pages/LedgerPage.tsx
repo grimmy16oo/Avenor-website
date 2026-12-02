@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Activity, ArrowDownLeft, CalendarDays, Check, ChevronDown, Download, FileText, MoreHorizontal, Plus, Search, TrendingDown, TrendingUp, X } from 'lucide-react';
+import { Activity, CalendarDays, Check, ChevronDown, Download, FileText, MoreHorizontal, Plus, Search, TrendingDown, TrendingUp, X } from 'lucide-react';
 import { BDT, type PaymentMethod, type Transaction } from '../data/mockData';
 import { Heading, Metric } from '../components/ui/shared';
 
@@ -59,6 +59,11 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
   const filteredIncome = rows.filter(row => row.type === 'sale').reduce((sum,row) => sum + row.amount,0);
   const filteredExpense = rows.filter(row => row.type === 'expense').reduce((sum,row) => sum + row.amount,0);
   const filteredNet = filteredIncome - filteredExpense;
+  const allLaneRows=[
+    {key:'income' as const,title:isBn?'আয়':'Incoming',type:'sale' as const,entries:rows.filter(row=>row.type==='sale'),total:filteredIncome,icon:<TrendingUp size={17}/>},
+    {key:'expense' as const,title:isBn?'ব্যয়':'Outgoing',type:'expense' as const,entries:rows.filter(row=>row.type==='expense'),total:filteredExpense,icon:<TrendingDown size={17}/>}
+  ];
+  const laneRows=typeFilter==='income'?allLaneRows.slice(0,1):typeFilter==='expense'?allLaneRows.slice(1):allLaneRows;
   const rangeLabel = range === '7D' ? 'Last 7 days' : range === '30D' ? 'Last 30 days' : range === '3M' ? 'Last 3 months' : 'Last year';
   const copy = isBn ? {
     title:'লেনদেন',sub:'আপনার ব্যবসার সব আয় ও খরচ এক জায়গায়।',sale:'বিক্রি লিখুন',expense:'খরচ যোগ করুন',income:'মোট আয়',expenses:'মোট খরচ',net:'নিট নগদ প্রবাহ',
@@ -114,7 +119,7 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
   const printLedger = () => window.print();
 
   return <div className="ledger-page">
-    <Heading eyebrow="YOUR BOOKS" title={copy.title} sub={copy.sub} action={<div className="button-row ledger-header-actions"><button onClick={() => setModal('sale')} className="btn btn-primary transaction-sale-cta"><Plus size={17}/>{copy.sale}</button><button onClick={() => setModal('expense')} className="btn transaction-expense-cta"><ArrowDownLeft size={16}/>{copy.expense}</button></div>}/>
+    <Heading eyebrow="YOUR BOOKS" title={typeFilter==='expense'?(isBn?copy.expenseTab:'Expenses'):copy.title} sub={typeFilter==='expense'&&!isBn?'A chronological record of business expenses.':copy.sub} action={<div className="button-row ledger-header-actions"><button onClick={() => setModal('sale')} className="btn btn-primary transaction-sale-cta"><Plus size={17}/>{copy.sale}</button><button onClick={() => setModal('expense')} className="btn transaction-expense-cta"><Plus size={17}/>{copy.expense}</button></div>}/>
 
     <div className="ledger-stats transaction-kpis">
       <Metric title={copy.income + ' · ' + range} value={BDT(incomeTotal)} change={copy.selectedPeriod} trend="up" icon={TrendingUp} hint={copy.periodHint} image="/assets/transaction-income.jpg"/>
@@ -142,19 +147,22 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
 
       <div className="ledger-result-summary"><div><b>{copy.showing} {rows.length}</b> {copy.entries}<span>·</span>{rangeLabel}</div><div className="ledger-filtered-totals"><span>{copy.filteredTotals}</span><b className="positive-amount">+{BDT(filteredIncome)}</b><b className="negative-amount">−{BDT(filteredExpense)}</b><b>{BDT(filteredNet)}</b></div></div>
 
-      <div className="table-wrap ledger-table-wrap"><table className="data-table ledger-data-table"><thead><tr><th>{copy.description}</th><th>{copy.customer}</th><th>{copy.date}</th><th>{copy.type}</th><th>{copy.method}</th><th className="align-right">{copy.amount}</th><th><span className="sr-only">{copy.rowActions}</span></th></tr></thead><tbody>
-        {rows.map(transaction => <tr key={transaction.id} className="ledger-transaction-row" tabIndex={0} onClick={() => startView(transaction)} onKeyDown={event => {if(event.key==='Enter'||event.key===' '){event.preventDefault();startView(transaction)}}}>
-          <td><span className={'table-icon ' + transaction.type}><span className="transaction-type-symbol">{transaction.type==='sale'?'+':'−'}</span></span><b>{transaction.title}</b></td>
-          <td>{transaction.person}</td><td>{transaction.date}</td>
-          <td><span className={'type-pill ' + transaction.type}>{transaction.type==='sale'?copy.incomeTab:copy.expenseKind}</span></td>
-          <td><span className={'payment-method-pill method-' + transaction.paymentMethod.toLowerCase()}>{transaction.paymentMethod}</span></td>
-          <td className={'align-right amount ' + (transaction.type==='sale'?'sale':'expense')}>{transaction.type==='sale'?'+':'−'}{BDT(transaction.amount)}</td>
-          <td className="transaction-action-cell" onClick={event => event.stopPropagation()}><button className="icon-btn transaction-more" aria-label={copy.rowActions} aria-expanded={menuId===transaction.id} onClick={() => setMenuId(menuId===transaction.id?null:transaction.id)}><MoreHorizontal size={17}/></button>
-            {menuId===transaction.id&&<div className="transaction-row-menu"><button onClick={() => startView(transaction)}>{copy.view}</button><button onClick={() => startEdit(transaction)}>{copy.edit}</button><button className="delete-action" onClick={() => startDelete(transaction)}>{copy.delete}</button></div>}
-          </td>
-        </tr>)}
-      </tbody></table>
-      {rows.length===0&&<div className="ledger-empty-state"><Search size={22}/><b>{copy.noRows}</b></div>}</div>
+      <div className={`ledger-lanes${laneRows.length===1?' single-lane':''}`}>
+        {laneRows.map(lane=><section className={`ledger-lane ${lane.key}`} key={lane.key} aria-label={lane.title}>
+          <header className="ledger-lane-head"><span className="ledger-lane-icon">{lane.icon}</span><div><h3>{lane.title}</h3><p>{lane.entries.length} {copy.entries}</p></div><b>{BDT(lane.total)}</b></header>
+          <div className="ledger-lane-cards">
+            {lane.entries.length?lane.entries.map(transaction=><article className="ledger-entry-card" key={transaction.id}>
+              <div className="ledger-entry-main">
+                <button type="button" className="ledger-entry-open" onClick={()=>startView(transaction)}><span className={'table-icon ' + transaction.type}><span className="transaction-type-symbol">{transaction.type==='sale'?'+':'-'}</span></span><span className="ledger-entry-copy"><b>{transaction.title}</b><small>{transaction.person} - {transaction.date}</small></span></button>
+                <div className="ledger-entry-menu"><button type="button" className="icon-btn transaction-more" aria-label={copy.rowActions} aria-expanded={menuId===transaction.id} onClick={()=>setMenuId(menuId===transaction.id?null:transaction.id)}><MoreHorizontal size={17}/></button>
+                  {menuId===transaction.id&&<div className="transaction-row-menu"><button onClick={()=>startView(transaction)}>{copy.view}</button><button onClick={()=>startEdit(transaction)}>{copy.edit}</button><button className="delete-action" onClick={()=>startDelete(transaction)}>{copy.delete}</button></div>}
+                </div>
+              </div>
+              <div className="ledger-entry-foot"><span className={'type-pill ' + transaction.type}>{transaction.type==='sale'?copy.incomeTab:copy.expenseKind}</span><span className={'payment-method-pill method-' + transaction.paymentMethod.toLowerCase()}>{transaction.paymentMethod}</span><b className={'ledger-entry-amount amount ' + (transaction.type==='sale'?'sale':'expense')}>{transaction.type==='sale'?'+':'-'}{BDT(transaction.amount)}</b></div>
+            </article>):<div className="ledger-lane-empty"><Search size={19}/><b>{copy.noRows}</b></div>}
+          </div>
+        </section>)}
+      </div>
     </section>
 
     {selected&&dialogMode&&<div className="transaction-dialog-backdrop" onClick={closeDialog}>

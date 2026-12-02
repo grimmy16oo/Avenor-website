@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import {
   AlertTriangle,
   ArrowDownLeft,
@@ -7,6 +7,7 @@ import {
   Building2,
   CalendarDays,
   Check,
+  ChevronLeft,
   ChevronRight,
   CircleDollarSign,
   Landmark,
@@ -19,39 +20,44 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { BDT, cashflow, dues, type Transaction } from "../data/mockData";
+import { BDT, cashflow, type CustomerDue, type PaymentMethod, type Transaction } from "../data/mockData";
 import { Heading, Metric, TransactionTable } from "../components/ui/shared";
-import VoiceLedgerPanel from "../components/VoiceLedgerPanel";
 import CashFlowChart from "../components/CashFlowChart";
 
 type DashboardProps = {
   language: "bn" | "en";
+  setLanguage: (language:"bn"|"en")=>void;
   setModal: (s: "sale" | "expense") => void;
   notify: (s: string) => void;
   range: string;
   setRange: (s: string) => void;
   sales: Transaction[];
+  dues: CustomerDue[];
+  recordDuePayment: (name:string,amount:number,method?:PaymentMethod)=>void;
 };
 const overdueDays = (value: string) => Number.parseInt(value, 10) || 0;
 
 export default function Dashboard({
   language,
+  setLanguage,
   setModal,
   notify,
   range,
   setRange,
   sales,
+  dues,
+  recordDuePayment,
 }: DashboardProps) {
-  const [activeDues, setActiveDues] = useState(dues);
   const metricsRef = useRef<HTMLDivElement>(null);
+  const duesStripRef = useRef<HTMLDivElement>(null);
   const isBangla = language === "bn";
-  const dueTotal = activeDues.reduce((sum, due) => sum + due.amount, 0);
+  const dueTotal = dues.reduce((sum, due) => sum + due.amount, 0);
   const sortedDues = useMemo(
     () =>
-      [...activeDues].sort(
+      [...dues].sort(
         (a, b) => overdueDays(b.since) - overdueDays(a.since),
       ),
-    [activeDues],
+    [dues],
   );
   const rangeMultiplier =
     range === "30D" ? 30 / 7 : range === "3M" ? 13 : range === "1Y" ? 52 : 1;
@@ -170,8 +176,12 @@ export default function Dashboard({
       };
 
   const markPaid = (name: string) => {
-    setActiveDues((current) => current.filter((due) => due.name !== name));
-    notify(name + copy.paid);
+    const due=dues.find((item)=>item.name===name);
+    if(due) recordDuePayment(name,due.amount,'Cash');
+  };
+  const scrollDues = (direction:number) => {
+    const strip=duesStripRef.current;
+    strip?.scrollBy({left:direction*(strip.clientWidth*.64),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   };
   const reminderText = (name: string, amount: number) =>
     isBangla
@@ -185,19 +195,6 @@ export default function Dashboard({
         ", a friendly reminder about your outstanding balance of " +
         BDT(amount) +
         ".";
-  const goToVoice = () => {
-    document
-      .getElementById("voice-ledger")
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
-    window.setTimeout(
-      () =>
-        document
-          .querySelector<HTMLButtonElement>(".home-voice-button")
-          ?.focus(),
-      450,
-    );
-  };
-
   return (
     <div className="dashboard-page" lang={language}>
       <div className="welcome-line dashboard-welcome">
@@ -209,23 +206,10 @@ export default function Dashboard({
           <p>{copy.subtitle}</p>
         </div>
         <div className="dashboard-header-actions">
-          <button className="btn btn-primary" onClick={() => setModal("sale")}>
-            <Plus size={15} />
-            {copy.recordSale}
-          </button>
-          <button className="btn btn-quiet" onClick={() => setModal("expense")}>
-            <Plus size={15} />
-            {copy.addExpense}
-          </button>
-          <button
-            className="btn btn-quiet voice-shortcut"
-            onClick={goToVoice}
-            aria-label={copy.voiceEntry}
-            title={copy.voiceEntry}
-          >
-            <Mic2 size={17} />
-            <span>{copy.voiceEntry}</span>
-          </button>
+          <div className="language-toggle dashboard-language-toggle" role="group" aria-label="Choose language">
+            <button type="button" className={language==="bn"?"selected":""} aria-pressed={language==="bn"} onClick={()=>setLanguage("bn")}>বাংলা</button>
+            <button type="button" className={language==="en"?"selected":""} aria-pressed={language==="en"} onClick={()=>setLanguage("en")}>EN</button>
+          </div>
         </div>
       </div>
 
@@ -262,7 +246,7 @@ export default function Dashboard({
           <Metric
             title={copy.customerDues}
             value={BDT(dueTotal)}
-            change={activeDues.length + (isBangla ? " জন" : " customers")}
+            change={dues.length + (isBangla ? " জন" : " customers")}
             trend="neutral"
             icon={CircleDollarSign}
             hint={copy.outstanding}
@@ -382,7 +366,6 @@ export default function Dashboard({
         </div>
       </section>
 
-      <VoiceLedgerPanel notify={notify} language={language} />
 
       <section
         className="quick-showcase"
@@ -498,9 +481,11 @@ export default function Dashboard({
               <h2>{copy.outstandingDues}</h2>
               <p>{copy.customersOwe}</p>
             </div>
-            <NavLink className="text-link" to="/dues">
-              {copy.seeAll} <ArrowUpRight size={14} />
-            </NavLink>
+            <div className="dues-panel-controls">
+              <button type="button" aria-label="Previous customer dues" onClick={()=>scrollDues(-1)} disabled={dues.length<2}><ChevronLeft size={20}/></button>
+              <button type="button" aria-label="Next customer dues" onClick={()=>scrollDues(1)} disabled={dues.length<2}><ChevronRight size={20}/></button>
+              <NavLink className="text-link" to="/dues">{copy.seeAll} <ArrowUpRight size={14} /></NavLink>
+            </div>
           </div>
           <div className="dues-total">
             <div>
@@ -508,12 +493,12 @@ export default function Dashboard({
               <b>{BDT(dueTotal)}</b>
             </div>
             <span className="due-count">
-              {activeDues.length} {isBangla ? "জন ক্রেতা" : "customers"}
+              {dues.length} {isBangla ? "জন ক্রেতা" : "customers"}
             </span>
           </div>
-          <div className="dashboard-dues-list">
+          <div className="dashboard-dues-list" ref={duesStripRef} role="region" aria-roledescription="carousel" aria-label="Outstanding customer balances">
             {sortedDues.map((customer, index) => (
-              <article className="dashboard-due-row" key={customer.name}>
+              <article className={`dashboard-due-row${overdueDays(customer.since)>=14?' overdue':''}`} key={customer.name} role="group" aria-roledescription="slide" aria-label={`${index+1} of ${sortedDues.length}: ${customer.name}`}>
                 <div className={"avatar avatar-" + index}>
                   {customer.name[0]}
                 </div>

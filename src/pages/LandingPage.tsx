@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, ArrowDownRight, ArrowUpRight, ArrowUpRight as ArrowOut, BarChart3, Check, ChevronDown, Menu, Package, ShieldCheck, Wallet, X } from 'lucide-react';
+import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Check, ChevronDown, Package, ShieldCheck, Wallet } from 'lucide-react';
+import SiteNav from '../components/layout/SiteNav';
 
 const contours = Array.from({ length: 31 }, (_, index) => {
   const y = index * 30 - 15;
@@ -22,10 +23,10 @@ function ScrollStory() {
     if (!section) return;
     const cards = [...section.querySelectorAll<HTMLElement>('.story-card')];
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const compact = window.matchMedia('(max-width: 900px)').matches;
-    if (reducedMotion || compact) {
+    if (reducedMotion) {
       section.dataset.storyStep = '0';
       section.style.setProperty('--story-progress', '0');
+      cards.forEach(card => { card.dataset.cardVisible = 'true'; });
       return;
     }
 
@@ -34,7 +35,55 @@ function ScrollStory() {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
+        const isCompact = window.matchMedia('(max-width: 900px)').matches;
         const bounds = section.getBoundingClientRect();
+
+        if (isCompact) {
+          const totalTravel = Math.max(1, section.offsetHeight - window.innerHeight * 0.5);
+          const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.6 - bounds.top) / totalTravel));
+          const viewportCenter = window.innerHeight * 0.52;
+          const range = Math.max(1, window.innerHeight * 0.65);
+
+          let activeStep = 0;
+          let bestDistance = Infinity;
+
+          cards.forEach((card, index) => {
+            const cardBounds = card.getBoundingClientRect();
+            const cardCenter = cardBounds.top + cardBounds.height * 0.5;
+            const rawDist = (cardCenter - viewportCenter) / range;
+            const distance = Math.max(-1, Math.min(1, rawDist));
+            const depth = Math.max(0, 1 - Math.abs(distance));
+
+            if (Math.abs(cardCenter - viewportCenter) < bestDistance) {
+              bestDistance = Math.abs(cardCenter - viewportCenter);
+              activeStep = index;
+            }
+
+            if (cardBounds.top < window.innerHeight * 0.88) {
+              card.dataset.cardVisible = 'true';
+            }
+
+            card.style.setProperty('--story-card-scale', String(0.955 + depth * 0.045));
+            card.style.setProperty('--story-card-rotate', `${distance * 0.85}deg`);
+            card.style.setProperty('--story-card-y', `${distance * 12}px`);
+            card.style.setProperty('--story-card-depth', String(depth));
+
+            const enterProgress = Math.max(0, Math.min(1, (window.innerHeight * 0.92 - cardBounds.top) / (window.innerHeight * 0.55)));
+            if (index === 0) {
+              section.style.setProperty('--story-dash-offset', `${540 * (1 - enterProgress)}`);
+            }
+            if (index === 1) {
+              section.style.setProperty('--story-bar-opacity', String(0.45 + enterProgress * 0.55));
+              section.style.setProperty('--story-bar-scale', String(0.55 + enterProgress * 0.45));
+            }
+          });
+
+          section.style.setProperty('--story-progress', String(progress));
+          section.style.setProperty('--story-width', `${progress * 100}%`);
+          section.dataset.storyStep = String(activeStep);
+          return;
+        }
+
         const travel = Math.max(1, section.offsetHeight - window.innerHeight);
         const progress = Math.max(0, Math.min(1, -bounds.top / travel));
         const step = Math.min(storySteps.length - 1, Math.round(progress * (storySteps.length - 1)));
@@ -114,22 +163,8 @@ function ScrollStory() {
 }
 
 export default function LandingPage() {
-  const [menuOpen, setMenuOpen] = useState(false);
   return <main className="landing-page">
-    <header className="landing-nav-wrap">
-      <div className="landing-nav">
-        <Link to="/" className="landing-brand" aria-label="Avenor home"><span className="landing-brand-mark"><img src="/assets/avenor-logo.jpeg" alt="" /></span><span>avenor<span className="landing-brand-dot">.</span></span></Link>
-        <button className="landing-menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
-        <nav className={menuOpen ? 'landing-links open' : 'landing-links'} aria-label="Main navigation">
-          <Link to="/app" onClick={() => setMenuOpen(false)}>HOME</Link>
-          <Link to="/ledger" onClick={() => setMenuOpen(false)}>TRANSACTIONS</Link>
-          <Link to="/expenses" onClick={() => setMenuOpen(false)}>EXPENSES</Link>
-          <Link to="/inventory" onClick={() => setMenuOpen(false)}>INVENTORY</Link>
-          <Link to="/credit" onClick={() => setMenuOpen(false)}>CREDIT</Link>
-        </nav>
-        <Link to="/app" className="landing-enter">ENTER APP <ArrowOut size={15} /></Link>
-      </div>
-    </header>
+    <SiteNav />
 
     <section className="landing-hero" aria-labelledby="landing-title">
       <svg className="contour-art" viewBox="0 0 1440 860" preserveAspectRatio="none" aria-hidden="true">
@@ -157,6 +192,6 @@ export default function LandingPage() {
 
     <section className="landing-partners" id="partners"><div className="partner-contours" aria-hidden="true"/><div className="landing-section-inner partner-inner"><div className="landing-kicker"><span/> A STRONGER BUSINESS STORY</div><h2>Clear records open<br/>the door to <em>what’s next.</em></h2><p>Avenor helps you keep the details of your business together, so you can share a more complete picture when opportunities come along.</p><div className="partner-pills"><span><Check size={13}/> Organized transactions</span><span><Check size={13}/> Up-to-date inventory</span><span><Check size={13}/> Business trust profile</span></div><Link to="/app" className="landing-enter partner-cta">EXPLORE YOUR WORKSPACE <ArrowUpRight size={15}/></Link><div className="partner-orb" aria-hidden="true"><span/><span/><span/><i><ArrowDownRight size={23}/></i></div></div></section>
 
-    <footer className="landing-footer"><Link to="/" className="landing-brand"><span className="landing-brand-mark"><img src="/assets/avenor-logo.jpeg" alt="" /></span><span>avenor<span className="landing-brand-dot">.</span></span></Link><span>BUSINESS FINANCES, MADE CLEARER.</span><Link to="/app">ENTER YOUR WORKSPACE <ArrowUpRight size={14}/></Link><small>© 2026 AVENOR</small></footer>
+    <footer className="landing-footer"><Link to="/" className="landing-brand" aria-label="Avenor home"><span className="landing-brand-mark"><img src="/assets/avenor-logo.jpeg" alt="" /></span><span className="brand-wordmark">venor</span></Link><span>BUSINESS FINANCES, MADE CLEARER.</span><Link to="/app">ENTER YOUR WORKSPACE <ArrowUpRight size={14}/></Link><small>© 2026 AVENOR</small></footer>
   </main>;
 }

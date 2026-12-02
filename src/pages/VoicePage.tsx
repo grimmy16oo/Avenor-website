@@ -1,5 +1,51 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Check, ChevronDown, ChevronRight, Mic2, ShieldCheck } from 'lucide-react';
-import { BDT } from '../data/mockData';
+import { BDT, type Transaction } from '../data/mockData';
 import { Heading } from '../components/ui/shared';
-export default function Voice({notify}:{notify:(s:string)=>void}){const[recording,setRecording]=useState(false);return <><Heading eyebrow="HANDS-FREE BOOKKEEPING" title="Voice ledger" sub="Say it naturally. Review your entry before it’s saved."/><section className="voice-layout"><div className="panel voice-card"><div className="voice-orb"><span><Mic2 size={30}/></span></div><h2>{recording?'Listening…':'Ready when you are'}</h2><p>{recording?'Say the sale or expense details in Bangla or English.':'Tap the microphone and tell Avenor what happened.'}</p><button className={`record-button ${recording?'recording':''}`} onClick={()=>{setRecording(!recording);if(recording)notify('Voice note captured. Review the draft entry.')}}>{recording?<span className="record-stop"/>:<Mic2 size={19}/>} {recording?'Stop recording':'Start recording'}</button><div className="language-select"><span>RECOGNITION LANGUAGE</span><button>বাংলা <ChevronDown size={14}/></button><button className="selected-lang">English <Check size={14}/></button></div><div className="privacy-note"><ShieldCheck size={16}/> Your voice is only used to create a draft entry.</div></div><div className="panel voice-example"><div className="section-head"><div><h2>Example entry</h2><p>Here’s what a reviewed voice entry looks like</p></div><span className="sample-tag">SAMPLE</span></div><div className="transcript"><small>WHAT YOU SAID</small><p>“Rahim Store took two cotton panjabis for 4,200 taka, paid 2,500 cash.”</p></div><div className="parsed-title"><Check size={15}/> Entry details extracted</div>{[['Customer','Rahim Store'],['Items','Cotton panjabi × 2'],['Total amount',BDT(4200)],['Paid now',BDT(2500)],['Due remaining',BDT(1700)]].map(x=><div className="parsed-row" key={x[0]}><span>{x[0]}</span><b>{x[1]}</b></div>)}<button className="btn btn-quiet full-btn" onClick={()=>notify('Start a recording to create your own entry.')}>Review example <ChevronRight size={15}/></button></div></section></>}
+
+type Props = { notify:(message:string)=>void; language:'bn'|'en'; transactions:Transaction[] };
+
+export default function Voice({notify,language,transactions}:Props) {
+  const [recording,setRecording]=useState(false);
+  const navigate=useNavigate();
+  const bn=language==='bn';
+  const copy=bn?{
+    eyebrow:'হ্যান্ডস-ফ্রি হিসাব',title:'ভয়েস লেজার',sub:'স্বাভাবিকভাবে বলুন। সংরক্ষণের আগে এন্ট্রি দেখে নিন।',
+    listening:'শুনছি…',ready:'আপনার কথা শুনতে প্রস্তুত',say:'বাংলা বা ইংরেজিতে বিক্রি বা খরচের তথ্য বলুন।',tap:'মাইক্রোফোনে চাপ দিয়ে কী হয়েছে বলুন।',
+    stop:'রেকর্ডিং বন্ধ করুন',start:'রেকর্ড শুরু করুন',language:'ভয়েস শনাক্তকরণের ভাষা',privacy:'আপনার কণ্ঠ শুধু খসড়া এন্ট্রি তৈরিতে ব্যবহার হবে।',
+    example:'সাম্প্রতিক লেনদেন',exampleSub:'আপনার খাতায় থাকা সর্বশেষ এন্ট্রি',sample:'লাইভ তথ্য',said:'বিবরণ',
+    details:'লেনদেনের তথ্য',customer:'ক্রেতা / প্রাপক',items:'ধরন',total:'মোট টাকা',paid:'পেমেন্ট পদ্ধতি',due:'তারিখ',review:'লেনদেন দেখুন',
+    captured:'ভয়েস নোট নেওয়া হয়েছে। খসড়া এন্ট্রি দেখে নিন。'
+  }:{
+    eyebrow:'HANDS-FREE BOOKKEEPING',title:'Voice ledger',sub:'Say it naturally. Review your entry before it’s saved.',
+    listening:'Listening…',ready:'Ready when you are',say:'Say the sale or expense details in Bangla or English.',tap:'Tap the microphone and tell Avenor what happened.',
+    stop:'Stop recording',start:'Start recording',language:'RECOGNITION LANGUAGE',privacy:'Your voice is only used to create a draft entry.',
+    example:'Recent transaction',exampleSub:'The latest entry saved in your ledger',sample:'LIVE DATA',said:'DESCRIPTION',
+    details:'Transaction details',customer:'Customer / payee',items:'Type',total:'Amount',paid:'Payment method',due:'Date',review:'View transactions',
+    captured:'Voice note captured. Review the draft entry.'
+  };
+  const latest=transactions[0];
+  const details=latest?[[copy.customer,latest.person],[copy.items,bn?(latest.type==='sale'?'আয়':'ব্যয়'):(latest.type==='sale'?'Income':'Expense')],[copy.total,BDT(latest.amount)],[copy.paid,latest.paymentMethod],[copy.due,latest.date]]:[];
+
+  return <>
+    <Heading eyebrow={copy.eyebrow} title={copy.title} sub={copy.sub}/>
+    <section className="voice-layout">
+      <div className="panel voice-card">
+        <div className="voice-orb"><span><Mic2 size={30}/></span></div>
+        <h2>{recording?copy.listening:copy.ready}</h2>
+        <p>{recording?copy.say:copy.tap}</p>
+        <button className={`record-button ${recording?'recording':''}`} onClick={()=>{setRecording(!recording);if(recording)notify(copy.captured)}}>
+          {recording?<span className="record-stop"/>:<Mic2 size={19}/>} {recording?copy.stop:copy.start}
+        </button>
+        <div className="language-select"><span>{copy.language}</span><button className={bn?'selected-lang':''}>বাংলা {bn&&<Check size={14}/>} {!bn&&<ChevronDown size={14}/>}</button><button className={!bn?'selected-lang':''}>English {!bn&&<Check size={14}/>} {bn&&<ChevronDown size={14}/>}</button></div>
+        <div className="privacy-note"><ShieldCheck size={16}/> {copy.privacy}</div>
+      </div>
+      <div className="panel voice-example">
+        <div className="section-head"><div><h2>{copy.example}</h2><p>{copy.exampleSub}</p></div><span className="sample-tag">{copy.sample}</span></div>
+        {latest?<><div className="transcript"><small>{copy.said}</small><p>{latest.title}</p></div><div className="parsed-title"><Check size={15}/> {copy.details}</div>{details.map(([label,value])=><div className="parsed-row" key={label}><span>{label}</span><b>{value}</b></div>)}</>:<div className="transcript"><small>{copy.said}</small><p>{bn?'এখনও কোনো লেনদেন নথিভুক্ত হয়নি।':'No transactions have been recorded yet.'}</p></div>}
+        <button className="btn btn-quiet full-btn" onClick={()=>navigate('/ledger')}>{copy.review} <ChevronRight size={15}/></button>
+      </div>
+    </section>
+  </>;
+}

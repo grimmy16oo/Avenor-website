@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Italianno&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap');
 @import "tailwindcss";
 @plugin "daisyui";
@@ -4165,26 +4165,51 @@ b,strong,th,button,.btn,.workspace-nav-link,.landing-links a,
     background:linear-gradient(110deg,#f0f4e4 0%,#edf2df 53%,#e9f0df 100%)!important;
   }
   .credit-copy {
-@apply [width:min(50%,650px)] [max-width:650px]; }
+@apply [width:min(66%,860px)] [max-width:860px]; }
   .credit-copy h2 {
 @apply [max-width:12ch] [font-size:clamp(48px,5.3vw,82px)] [line-height:1.04]; }
   .credit-copy p {
 @apply [max-width:56ch] [font-size:clamp(15px,1.45vw,21px)] [line-height:1.65]; }
   .credit-label {
 @apply [font-size:clamp(10px,.95vw,14px)] [letter-spacing:.12em]; }
-  .credit-illustration {
-@apply [right:11%] [bottom:0] [width:min(43%,720px)] [height:94%] [display:flex] [align-items:flex-end] [justify-content:center] [pointer-events:none]; position:absolute!important; z-index:1!important; }
-  .credit-illustration img {
-@apply [display:block] [width:100%] [height:100%] [object-fit:contain] [object-position:center_bottom] [opacity:.97]; }
   .score-dial {
 @apply [top:50%] [right:5.5%] [width:clamp(190px,17vw,270px)] [height:auto] [aspect-ratio:1]; z-index:3!important; }
   .hero-decoration {
 @apply [width:clamp(420px,40vw,700px)] [height:auto] [aspect-ratio:1] [right:1.5%] [top:-47%] [border-color:#4c8d6f12] [box-shadow:0_0_0_42px_#4c8d6f08,0_0_0_86px_#4c8d6f05]; z-index:0!important; }
 }
 @media (max-width:760px) {
+  /* Keep workspace page actions as labeled, usable buttons on small screens. */
+  .page-heading .button-row {
+@apply [width:100%] [display:flex] [flex-direction:row] [align-items:stretch] [justify-content:flex-start] [gap:10px]; }
+  .page-heading .button-row .btn {
+@apply [width:auto] [min-width:0] [min-height:44px] [flex:1_1_0] [padding:0_14px] [font-size:11px] [white-space:nowrap]; }
+  .page-heading .button-row .btn svg {
+@apply [width:16px] [height:16px] [flex:0_0_auto]; }
+  .page-heading>.button-row { align-self:stretch!important; }
+  .credit-hero { gap:24px!important; }
+  .credit-copy { width:100%!important; max-width:100%!important; }
+  .credit-hero .score-dial {
+    position:relative!important; inset:auto!important; align-self:center!important;
+    width:132px!important; height:132px!important; margin:0!important;
+  }
+  .credit-hero .score-inner {
+    display:flex!important; flex-direction:column!important; align-items:center!important;
+    justify-content:center!important; gap:4px!important; width:100%!important; height:100%!important;
+    border-radius:50%!important; padding:10px!important; text-align:center!important;
+  }
+  .credit-hero .score-inner small { font-size:8px!important; white-space:nowrap!important; }
+  .credit-hero .score-inner strong { font-size:34px!important; line-height:1!important; }
+  .credit-hero .score-inner span { max-width:100%!important; font-size:8px!important; line-height:1.2!important; overflow-wrap:normal!important; }
+  .credit-hero .hero-decoration { display:none!important; }
+}
+@media (max-width:360px) {
+  .page-heading .button-row { gap:7px!important; }
+  .page-heading .button-row .btn { padding-inline:9px!important; font-size:10px!important; }
+}
+
+@media (max-width:760px) {
   .credit-hero {
 @apply [min-height:0]; }
-  .credit-illustration { display:none!important; }
 }
 
 .credit-hero .score-dial {
@@ -4223,8 +4248,6 @@ b,strong,th,button,.btn,.workspace-nav-link,.landing-links a,
 @apply [max-width:21ch] [font-size:clamp(44px,4.15vw,62px)] [line-height:1.04]; }
   .credit-copy p {
 @apply [max-width:52ch]; }
-  .credit-illustration {
-@apply [right:17%] [width:min(42%,620px)] [height:91%]; }
   .score-dial {
 @apply [top:50%] [right:5.5%] [width:clamp(182px,16.5vw,238px)]; }
   .hero-decoration {

@@ -1,6 +1,7 @@
 export type PaymentMethod = 'Cash' | 'bKash' | 'Nagad' | 'Bank';
 export type Transaction = { id:string; title:string; person:string; date:string; dateKey:string; amount:number; type:'sale'|'expense'; paymentMethod:PaymentMethod };
 export type Product = { name: string; category: string; qty: number; costPrice: number; sellingPrice: number; velocity: 'fast'|'slow' };
+export type CustomerDue = { name:string; area:string; since:string; amount:number };
 
 export const BDT = (amount: number) => "৳" + amount.toLocaleString("en-BD");
 
@@ -26,7 +27,7 @@ export const initialProducts: Product[] = [
   { name: 'Handmade Potli Bag', category: 'Accessories', qty: 50, costPrice: 780, sellingPrice: 1200, velocity: 'slow' },
 ];
 
-export const dues = [
+export const dues:CustomerDue[] = [
   { name: 'Rahim Store', area: 'Mirpur 10, Dhaka', since: '12 days', amount: 12500 },
   { name: 'Nusrat Jahan', area: 'Dhanmondi, Dhaka', since: '8 days', amount: 8400 },
   { name: 'Karim Fashion House', area: 'New Market, Dhaka', since: '21 days', amount: 11800 },

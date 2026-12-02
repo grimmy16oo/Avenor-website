@@ -23,6 +23,8 @@ export function useMotionEffects() {
     const scrollCardsSet = new Set<HTMLElement>();
     let parallaxTargets: HTMLElement[] = [];
     let scrollCards: HTMLElement[] = [];
+    let cardImages: HTMLElement[] = [];
+    let bgLayers: HTMLElement[] = [];
 
     const observer = !reducedMotion && 'IntersectionObserver' in window
       ? new IntersectionObserver(entries => {
@@ -62,6 +64,8 @@ export function useMotionEffects() {
 
       parallaxTargets = [...page.querySelectorAll<HTMLElement>('.welcome-line, .credit-hero, .profile-hero, .voice-orb')];
       scrollCards = [...page.querySelectorAll<HTMLElement>('.panel, .metric-card, .landing-feature-card, .inventory-product-card')];
+      cardImages = [...page.querySelectorAll<HTMLElement>('.metric-card .metric-hero-img')];
+      bgLayers = [...page.querySelectorAll<HTMLElement>('.contour-art, .partner-contours, .hero-decoration')];
       scrollCards.forEach((card, index) => {
         if (!scrollCardsSet.has(card)) {
           scrollCardsSet.add(card);
@@ -102,6 +106,19 @@ export function useMotionEffects() {
           card.style.setProperty('--scroll-card-depth', String(depth));
           if (!card.classList.contains('landing-feature-card')) card.style.zIndex = String(Math.round(depth * 10));
         });
+        cardImages.forEach(img => {
+          const bounds = img.getBoundingClientRect();
+          if (bounds.bottom < -range || bounds.top > window.innerHeight + range) return;
+          const dist = Math.max(-1, Math.min(1, (bounds.top + bounds.height * .5 - center) / range));
+          img.style.setProperty('--img-parallax-y', `${(dist * -7).toFixed(2)}px`);
+        });
+        bgLayers.forEach(layer => {
+          const bounds = layer.getBoundingClientRect();
+          if (bounds.bottom < -range || bounds.top > window.innerHeight + range) return;
+          const dist = Math.max(-1, Math.min(1, (bounds.top + bounds.height * .5 - center) / range));
+          const amplitude = layer.classList.contains('hero-decoration') ? 20 : 12;
+          layer.style.setProperty('--bg-parallax-y', `${(dist * amplitude).toFixed(2)}px`);
+        });
       });
     };
     window.addEventListener('scroll', updateParallax, { passive: true });
@@ -116,6 +133,8 @@ export function useMotionEffects() {
         card.style.removeProperty('z-index');
         ['--scroll-card-order','--scroll-card-y','--scroll-card-scale','--scroll-card-rotate','--scroll-card-depth'].forEach(property => card.style.removeProperty(property));
       });
+      cardImages.forEach(img => img.style.removeProperty('--img-parallax-y'));
+      bgLayers.forEach(layer => layer.style.removeProperty('--bg-parallax-y'));
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [pathname]);

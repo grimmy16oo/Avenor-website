@@ -3,7 +3,7 @@ import type React from 'react';
 import { ArrowDownLeft, ArrowUpRight, ShoppingBag } from 'lucide-react';
 import { BDT } from '../../data/mockData';
 
-function AnimatedValue({ value }: { value: string }) {
+export function AnimatedValue({ value }: { value: string }) {
   const [display, setDisplay] = useState(value);
   const elRef = useRef<HTMLSpanElement>(null);
   const hasAnimated = useRef(false);
@@ -65,12 +65,12 @@ function AnimatedValue({ value }: { value: string }) {
     return () => { if (frame) window.cancelAnimationFrame(frame); };
   }, [value]);
 
-  return <span ref={elRef}>{display}</span>;
+  return <span ref={elRef} className="tabular-nums">{display}</span>;
 }
 
 export function Heading({eyebrow,title,sub,action}:{eyebrow?:string,title:string,sub:string,action?:React.ReactNode}){
   const words=title.split(' ');
-  return <div className="page-heading"><div>{eyebrow&&<div className="eyebrow">{eyebrow}</div>}<h1 aria-label={title}>{words.map((word,index)=><span className="title-word" key={`${word}-${index}`} style={{'--word-index':index} as React.CSSProperties}>{word}{index<words.length-1?'\u00A0':''}</span>)}</h1><p>{sub}</p></div>{action}</div>;
+  return <div className="page-heading"><div>{eyebrow&&<div className="eyebrow">{eyebrow}</div>}<h1 aria-label={title}>{words.map((word,index)=><span className="title-word-mask" key={`${word}-${index}`}><span className="title-word" style={{'--word-index':index} as React.CSSProperties}>{word}</span>{index<words.length-1?'\u00A0':''}</span>)}</h1><p>{sub}</p></div>{action}</div>;
 }
 
 export function Metric({title,value,change,trend,icon:Icon,hint,detail,image}:{title:string,value:string,change:string,trend:string,icon:any,hint:string,detail?:string,image?:string}){

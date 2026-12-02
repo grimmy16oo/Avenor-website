@@ -348,7 +348,7 @@ export default function Dashboard({
             </div>
           </div>
         </div>
-        <div className="chart"><CashFlowChart /></div>
+        <div className="chart"><CashFlowChart key={range} /></div>
         <div className="chart-footer">
           <span className="net-flow">
             <small>{copy.netCash}</small>

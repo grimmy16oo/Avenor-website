@@ -1,6 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Roboto+Mono:wght@400&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Roboto+Mono:wght@400&display=swap');
 
 :root {
   --workspace-bg:#F5F7F3;
@@ -2189,14 +2189,559 @@ h1 *,h2 *,h3 *,h4 *,h5 *,h6 *,
   transform: scale(.96)!important;
 }
 
+/* Masked upward headline & metric reveals (cubic-bezier(0.22, 1, 0.36, 1), no bounce) */
+.title-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.page-heading h1 .title-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 108%, 0);
+  transition: opacity 640ms cubic-bezier(.22, 1, .36, 1), transform 760ms cubic-bezier(.22, 1, .36, 1)!important;
+  transition-delay: calc(var(--word-index, 0) * 55ms + 80ms)!important;
+}
+[data-reveal="visible"] .title-word,
+.page-heading[data-reveal="visible"] .title-word {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.metric-value {
+  overflow: hidden;
+}
+.metric-card .metric-top,
+.metric-card .metric-top *,
+.metric-card .metric-value,
+.metric-card .metric-value * {
+  font-family: 'Instrument Serif', 'Hind Siliguri', serif!important;
+}
+.data-table td:nth-child(1),
+.data-table td:nth-child(1) b,
+.data-table td:nth-child(2) {
+  font-family: 'Roboto Mono', 'Hind Siliguri', monospace!important;
+  font-size: 12.5px!important;
+  font-weight: 400!important;
+}
+.metric-value > .tabular-nums {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.metric-card[data-reveal="pending"] .metric-value > .tabular-nums {
+  opacity: 0;
+  transform: translate3d(0, 95%, 0);
+}
+.metric-card[data-reveal="visible"] .metric-value > .tabular-nums {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 620ms cubic-bezier(.22, 1, .36, 1) 90ms, transform 680ms cubic-bezier(.22, 1, .36, 1) 90ms;
+}
+.tabular-nums {
+  font-variant-numeric: tabular-nums!important;
+}
+
+/* Scroll-linked depth/parallax on full-bleed card visuals and low-noise background layers */
+.metric-card .metric-hero-img {
+  transform: translate3d(0, var(--img-parallax-y, 0px), 0) scale(1.06);
+  transition: transform 420ms cubic-bezier(.22, 1, .36, 1);
+  will-change: transform;
+}
+@media(hover:hover) {
+  .metric-card:hover .metric-hero-img {
+    transform: translate3d(0, var(--img-parallax-y, 0px), 0) scale(1.095)!important;
+  }
+}
+.contour-art,
+.partner-contours,
+.hero-decoration {
+  transform: translate3d(0, var(--bg-parallax-y, 0px), 0);
+  will-change: transform;
+}
+
+/* Credit page interactive filter pills & step rows */
+.credit-checklist-head {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.credit-checklist-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.credit-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #e3ebe0;
+}
+.credit-filter-pills button {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #5b6860;
+  font: 500 10px 'IBM Plex Mono', 'Hind Siliguri', monospace;
+  transition: background-color 240ms cubic-bezier(.22, 1, .36, 1), color 240ms ease, transform 200ms cubic-bezier(.22, 1, .36, 1);
+}
+.credit-filter-pills button.active {
+  background: #FCFDFB;
+  color: #2E5A40;
+  box-shadow: 0 2px 8px rgba(28, 38, 32, .08);
+}
+.credit-filter-pills button:active {
+  transform: scale(.96);
+}
+.step-row-btn {
+  width: 100%;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+  background: transparent;
+  text-align: left;
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1), background-color 260ms ease;
+}
+.step-row-btn.active {
+  background: rgba(227, 239, 231, .52);
+  border-radius: 12px;
+  padding-inline: 10px;
+}
+.step-row-btn.active > svg {
+  transform: translate3d(3px, 0, 0);
+  color: #2E5A40;
+}
+.readiness .verify-grid {
+  display: flex!important;
+  flex-flow: row nowrap!important;
+  gap: 16px!important;
+  overflow-x: auto!important;
+  padding: 4px 2px 14px!important;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #bac8bd transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.readiness .verify-grid::-webkit-scrollbar {
+  height: 4px;
+}
+.readiness .verify-grid::-webkit-scrollbar-track {
+  background: transparent;
+}
+.readiness .verify-grid::-webkit-scrollbar-thumb {
+  background: #bac8bd;
+  border-radius: 4px;
+}
+.readiness .verify-item {
+  flex: 0 0 clamp(255px, 27vw, 310px)!important;
+  min-width: 255px;
+  scroll-snap-align: start;
+  background: #FCFDFB!important;
+  box-shadow: 0 4px 16px rgba(28, 38, 32, .045)!important;
+}
+.readiness .verify-item .mini-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.readiness .verify-item .mini-status.done {
+  background: #E3EFE7!important;
+  color: #2E5A40!important;
+}
+
+.credit-empty-filter {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 18px 4px;
+  color: #5B6860;
+  font-size: 11px;
+}
+
+/* Credit & Trust hero card entrance, animated SVG score ring, and calm ambient motion */
+.credit-hero {
+  animation: credit-card-enter 650ms cubic-bezier(.22, 1, .36, 1) both;
+  transition: transform 320ms cubic-bezier(.22, 1, .36, 1), box-shadow 320ms ease!important;
+}
+@media(hover:hover) {
+  .credit-hero:hover {
+    transform: translate3d(0, -3px, 0)!important;
+    box-shadow: 0 14px 36px rgba(28, 38, 32, .065)!important;
+  }
+}
+@keyframes credit-card-enter {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.credit-hero .credit-label {
+  animation: credit-clip-rise 650ms cubic-bezier(.22, 1, .36, 1) 0ms both;
+}
+.credit-hero .credit-copy h2 {
+  animation: credit-clip-rise 650ms cubic-bezier(.22, 1, .36, 1) 80ms both;
+}
+.credit-hero .credit-copy p {
+  font-size: 11.5px!important;
+  line-height: 1.75!important;
+  animation: credit-soft-rise 580ms cubic-bezier(.22, 1, .36, 1) 240ms both;
+}
+@media(max-width:760px) {
+  .credit-hero .credit-copy p {
+    font-size: 10.5px!important;
+  }
+}
+.credit-hero .credit-copy .btn {
+  animation: credit-soft-rise 580ms cubic-bezier(.22, 1, .36, 1) 240ms both;
+  transition: background-color 220ms cubic-bezier(.22, 1, .36, 1), border-color 220ms cubic-bezier(.22, 1, .36, 1), transform 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 220ms ease!important;
+}
+.credit-hero .credit-copy .btn svg {
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1)!important;
+}
+@media(hover:hover) {
+  .credit-hero .credit-copy .btn:hover {
+    background-color: #234732!important;
+    border-color: #234732!important;
+  }
+  .credit-hero .credit-copy .btn:hover svg {
+    transform: translate3d(3px, -3px, 0)!important;
+  }
+}
+@keyframes credit-clip-rise {
+  from { opacity: 0; clip-path: inset(0 0 18% 0); transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); transform: translate3d(0, 0, 0); }
+}
+@keyframes credit-soft-rise {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.credit-hero .score-dial {
+  background: transparent!important;
+  border: 0!important;
+  padding: 11px!important;
+  box-shadow: none!important;
+  transition: transform 340ms cubic-bezier(.22, 1, .36, 1);
+}
+@media(min-width:761px) {
+  .credit-hero .score-dial {
+    position: absolute!important;
+    top: 50%!important;
+    right: 5.5%!important;
+    transform: translateY(-50%)!important;
+    animation: dial-enter-desktop 720ms cubic-bezier(.22, 1, .36, 1) 120ms both;
+  }
+}
+@media(hover:hover) and (min-width:761px) {
+  .credit-hero:hover .score-dial {
+    transform: translateY(-50%) scale(1.035)!important;
+  }
+}
+@media(max-width:760px) {
+  .credit-hero .score-dial {
+    position: relative!important;
+    top: auto!important;
+    right: auto!important;
+    transform: none!important;
+    animation: dial-enter-mobile 720ms cubic-bezier(.22, 1, .36, 1) 120ms both;
+  }
+}
+@keyframes dial-enter-desktop {
+  from { opacity: 0; transform: translateY(-50%) scale(.88); }
+  to { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+@keyframes dial-enter-mobile {
+  from { opacity: 0; transform: scale(.88); }
+  to { opacity: 1; transform: scale(1); }
+}
+.score-dial-ring {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+  pointer-events: none;
+  transition: transform 420ms cubic-bezier(.22, 1, .36, 1);
+}
+@media(hover:hover) {
+  .credit-hero:hover .score-dial-ring {
+    transform: rotate(-80deg);
+  }
+}
+.score-dial-track {
+  fill: none!important;
+  stroke: #d5decf!important;
+  stroke-width: 10!important;
+}
+.score-dial-progress {
+  fill: none!important;
+  stroke: #6f917c!important;
+  stroke-width: 10!important;
+  stroke-linecap: round;
+  stroke-dasharray: 527.79;
+  transition: stroke-dashoffset 750ms cubic-bezier(.22, 1, .36, 1);
+}
+.credit-hero .score-inner {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 12px 32px rgba(43, 69, 49, .10);
+}
+.credit-hero .score-inner small {
+  color: #758477!important;
+}
+.credit-hero .score-inner strong,
+.credit-hero .score-inner strong * {
+  color: #111613!important;
+  font-family: 'Instrument Serif', Georgia, 'Hind Siliguri', serif!important;
+  font-size: clamp(44px, 4.2vw, 60px)!important;
+  font-weight: 600!important;
+  line-height: .95!important;
+}
+.credit-hero .score-inner > span {
+  color: #66836d!important;
+}
+@media(max-width:760px) {
+  .credit-hero .score-inner strong,
+  .credit-hero .score-inner strong * {
+    font-size: 40px!important;
+  }
+}
+
+.credit-grid {
+  align-items: start!important;
+}
+.credit-grid .panel {
+  padding: 28px 30px!important;
+}
+.credit-grid .panel .section-head {
+  margin-bottom: 18px;
+}
+.credit-grid .step-row-btn {
+  margin-top: 10px;
+}
+.credit-grid .step-row-btn:first-of-type {
+  margin-top: 0;
+}
+@media(max-width:760px) {
+  .credit-grid .panel {
+    padding: 22px 18px!important;
+  }
+}
+
+.credit-grid {
+  align-items: start!important;
+}
+.credit-grid .panel {
+  padding: 28px 30px!important;
+}
+.credit-grid .panel .section-head {
+  margin-bottom: 18px;
+}
+.credit-grid .step-row-btn {
+  margin-top: 10px;
+}
+.credit-grid .step-row-btn:first-of-type {
+  margin-top: 0;
+}
+@media(max-width:760px) {
+  .credit-grid .panel {
+    padding: 22px 18px!important;
+  }
+}
+
+/* Credit page 7-day consistency streak, what-if simulator, and document attach button */
+.credit-streak {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid #d5e0d4;
+}
+.credit-streak > span {
+  color: #5B6860;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+.credit-streak-dots {
+  display: flex;
+  gap: 6px;
+}
+.credit-streak-dots > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e3ebe0;
+  color: #6e7d72;
+  font-size: 9px;
+  transition: background-color 240ms ease, color 240ms ease, transform 240ms cubic-bezier(.22, 1, .36, 1);
+}
+.credit-streak-dots > span.active {
+  background: #2E5A40;
+  color: #FCFDFB;
+}
+.credit-simulator {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f5f7f2;
+}
+.credit-simulator small {
+  display: block;
+  margin-bottom: 10px;
+  color: #5B6860;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+.credit-sim-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.credit-sim-pills button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #d3ded2;
+  border-radius: 999px;
+  background: #FCFDFB;
+  color: #425348;
+  font-size: 10px;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, transform 180ms ease;
+}
+.credit-sim-pills button.active {
+  background: #2E5A40;
+  border-color: #2E5A40;
+  color: #FCFDFB;
+}
+.credit-sim-pills button:active {
+  transform: scale(.96);
+}
+.mini-doc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #e3ebe0;
+  color: #2E5A40;
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 180ms ease;
+}
+.mini-doc-btn:hover {
+  background: #d2e3d0;
+  transform: translateY(-1px);
+}
+.mini-doc-btn.done {
+  background: #2E5A40;
+  color: #FCFDFB;
+}
+.dashboard-page .needs-attention {
+  border: 0!important;
+  box-shadow: 0 4px 20px rgba(28, 38, 32, .03)!important;
+}
+
+/* Cash flow chart curve draw and area fade-in */
+.cashflow-svg .chart-line-sales,
+.cashflow-svg .chart-line-expenses {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+}
+.cashflow-svg.is-entered .chart-line-sales {
+  animation: chart-draw 920ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+.cashflow-svg.is-entered .chart-line-expenses {
+  animation: chart-draw 920ms cubic-bezier(.22, 1, .36, 1) 120ms forwards;
+}
+.cashflow-svg .chart-area-fill {
+  opacity: 0;
+}
+.cashflow-svg.is-entered .chart-area-fill {
+  animation: chart-area-in 700ms cubic-bezier(.22, 1, .36, 1) 240ms forwards;
+}
+@keyframes chart-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes chart-area-in {
+  to { opacity: 1; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .cashflow-svg .chart-line-sales,
+  .cashflow-svg .chart-line-expenses {
+    stroke-dashoffset: 0!important;
+    animation: none!important;
+  }
+  .cashflow-svg .chart-area-fill {
+    opacity: 1!important;
+    animation: none!important;
+  }
+}
+
+.page-heading .btn,
+.page-heading .btn * {
+  font-family: var(--font-ui)!important;
+}
+
+@media print {
+  .credit-export-btn,
+  .credit-filter-pills,
+  .credit-simulator,
+  .mini-doc-btn {
+    display: none!important;
+  }
+}
+.credit-hero .hero-decoration {
+  transform: translate3d(0, calc(-50% + var(--bg-parallax-y, 0px)), 0);
+  will-change: transform;
+  animation: hero-halo-breathe 5.5s ease-in-out infinite;
+}
+@keyframes hero-halo-breathe {
+  0%, 100% { transform: translate3d(0, calc(-50% + var(--bg-parallax-y, 0px)), 0) scale(1); opacity: .7; }
+  50% { transform: translate3d(0, calc(-50% + var(--bg-parallax-y, 0px)), 0) scale(1.06); opacity: 1; }
+}
+
 @media(prefers-reduced-motion:reduce) {
   .modal-card.checkbook-modal,
   .checkbook-stamp-svg,
   .home-voice-panel.is-recording .home-voice-button > span,
-  .record-button.recording {
+  .record-button.recording,
+  .credit-hero,
+  .credit-hero .credit-label,
+  .credit-hero .credit-copy h2,
+  .credit-hero .credit-copy p,
+  .credit-hero .credit-copy .btn,
+  .credit-hero .score-dial,
+  .score-dial-ring,
+  .score-dial-progress,
+  .credit-hero .hero-decoration {
     animation: none!important;
   }
+  .score-dial-progress {
+    stroke-dashoffset: 104!important;
+  }
+  .page-heading h1 .title-word,
+  .metric-card[data-reveal="pending"] .metric-value > .tabular-nums {
+    opacity: 1!important;
+    transform: none!important;
+    transition: none!important;
+  }
+  .metric-card .metric-hero-img,
   .metric-card:hover .metric-hero-img,
+  .contour-art,
+  .partner-contours,
+  .hero-decoration,
   .inventory-product-card:hover .inventory-card-art > svg,
   .btn:hover,
   .btn:hover svg,

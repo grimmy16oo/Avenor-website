@@ -22,6 +22,7 @@ function AppShell() {
     language,
     setLanguage,
     roleMode,
+    setRoleMode,
     user,
     updateUser,
     signIn,
@@ -199,6 +200,7 @@ function AppShell() {
                     <CapitalPage
                       language={language}
                       roleMode={roleMode}
+                      setRoleMode={setRoleMode}
                       smes={marketplaceSmes}
                       requests={connectionRequests}
                       setRequests={setConnectionRequests}

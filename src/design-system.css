@@ -1838,7 +1838,9 @@ html,body,#root,.app-shell,.main-area,.page-wrap,.public-shell,.landing-page { b
   .app-shell .dashboard-page .dashboard-due-row .due-amount { font-size:20px!important; }
   .app-shell .inventory-card-price b,
   .app-shell .inventory-selected-prices b,
-  .app-shell .inventory-stock-summary strong { font-size:19px!important; }
+  .app-shell .inventory-stock-summary strong { font-size:17px!important; }
+  .app-shell .inventory-stock-summary b { font-size:17px!important; }
+  .app-shell .inventory-selected-prices small { font-size:8px!important; }
 }
 
 /* Transactions: give each ledger entry its own calm, readable card row. */
@@ -1936,6 +1938,8 @@ html,body,#root,.app-shell,.main-area,.page-wrap,.public-shell,.landing-page { b
   .app-shell .ledger-page .ledger-lane { padding:16px; }
   .app-shell .ledger-page .ledger-lane-head { padding-bottom:15px; }
   .app-shell .ledger-page .ledger-entry-card { padding:20px; }
+  .app-shell .ledger-page .ledger-entry-foot { flex-wrap:wrap; row-gap:8px; }
+  .app-shell .ledger-page .ledger-entry-foot .ledger-entry-amount { display:block; width:100%; flex:0 0 100%; margin:3px 0 0; text-align:right; }
 }
 
 /* Use the same pinned horizontal ScrollStory animation on mobile and tablets as PC. */
@@ -3829,6 +3833,98 @@ html,body,#root,.app-shell,.main-area,.page-wrap,.public-shell,.landing-page { b
 .portfolio-page .share-link-item small,.portfolio-page .access-log-row small { color:#717b70; font:9px/1.55 'Roboto Mono',monospace!important; overflow-wrap:anywhere; }
 .portfolio-page .share-link-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
 .portfolio-page .share-link-btns .btn { min-height:34px; padding-inline:12px; border-radius:999px; background:#FDFDFB!important; }
+
+/* Compact, page-scoped demo role control and calmer empty states. */
+.capital-role-switch { display:flex; align-items:center; gap:6px; padding:5px; border-radius:999px; background:#e9eee8; color:#68746b; font:10px 'Roboto Mono',monospace; }
+.capital-role-switch > span { padding:0 8px; white-space:nowrap; }
+.capital-role-switch button { border:0; border-radius:999px; padding:8px 12px; background:transparent; color:#56645a; font:inherit; cursor:pointer; }
+.capital-role-switch button.active { background:#35483b; color:#fff; }
+.capital-empty-state { display:grid; gap:6px; padding:20px; border-radius:14px; background:#f2f3ee; color:#66736a; }
+.capital-empty-state strong { color:#39473c; font:400 20px/1.15 'Instrument Serif',serif; }
+.capital-empty-state span { font:11px/1.5 'Roboto Mono',monospace; }
+.portfolio-link-notice { margin:0 0 20px; padding:14px 18px; border-radius:12px; background:#f6e9e5; color:#854a3e; font:12px/1.5 'Roboto Mono',monospace; }
+@media (max-width:760px) {
+  .capital-controls-bar { flex-wrap:wrap; gap:12px; }
+  .capital-role-switch { width:100%; justify-content:space-between; }
+  .capital-role-switch > span { flex:1; }
+}
+
+/* Documents workspace: prevent clipped editorial cards and make dense copy readable on phones. */
+@media (max-width:760px) {
+  .app-shell .vault-page:not(.embedded-readiness) { width:100%; min-width:0; }
+  .app-shell .vault-page:not(.embedded-readiness)>* { min-width:0; max-width:100%; }
+  .app-shell .vault-page:not(.embedded-readiness)>.vault-summary-cards {
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:20px!important;
+    width:100%;
+    padding:0!important;
+  }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-card,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-card:nth-child(n) {
+    width:100%; min-width:0; min-height:320px; margin:0!important; padding:24px 22px 0!important;
+    transform:none; --card-rotation:0deg;
+  }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-card h2 { max-width:100%; font-size:clamp(31px,8vw,40px)!important; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-note {
+    min-height:0; max-width:100%; margin:14px 0 18px; white-space:normal;
+    overflow-wrap:anywhere; font-size:12px!important; line-height:1.55!important;
+  }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-art { min-height:125px; margin-inline:-22px; }
+  .app-shell .vault-page:not(.embedded-readiness)>.pipeline-panel { min-width:0; padding:22px 18px!important; overflow:hidden; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-head { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; margin-bottom:20px; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-head>div,
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-head h3 { min-width:0; max-width:100%; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-head h3 { font-size:26px!important; line-height:1.12!important; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-head .pill-soft {
+    max-width:100%; white-space:normal; overflow-wrap:anywhere; font-size:10px!important; line-height:1.6; padding:9px 12px;
+  }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-steps { grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:10px; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-step { min-width:0; padding:14px!important; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-step strong { font-size:11px!important; line-height:1.45; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-step small { font-size:12px!important; line-height:1.5; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-main-grid { grid-template-columns:minmax(0,1fr)!important; min-width:0; gap:22px; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-repo-panel,
+  .app-shell .vault-page:not(.embedded-readiness) .readiness-assistant-panel { min-width:0; padding:20px 16px!important; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-toolbar { min-width:0; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-search { min-width:0; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-search input { min-width:0; font-size:13px!important; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-pills { min-width:0; gap:8px; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-pills button { max-width:100%; white-space:normal; overflow-wrap:anywhere; line-height:1.45; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(n) { min-width:0; gap:16px; padding:20px!important; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-top,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-title-row { min-width:0; flex-wrap:wrap; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-meta { min-width:0; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-title-row strong { font-size:21px!important; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-meta small { font-size:10px!important; line-height:1.6!important; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-footer { min-width:0; align-items:stretch; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-tags { min-width:0; flex-wrap:wrap; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-actions { min-width:0; width:100%; flex-wrap:wrap; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-actions .btn { flex:1 1 125px; min-width:0; white-space:normal; }
+  .app-shell .vault-page:not(.embedded-readiness) .assistant-head h3 { max-width:100%; font-size:28px!important; line-height:1.12!important; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .assistant-item-head { align-items:flex-start; flex-wrap:wrap; font-size:13px!important; line-height:1.5; }
+  .app-shell .vault-page:not(.embedded-readiness) .assistant-item-head strong { min-width:0; overflow-wrap:anywhere; }
+  .app-shell .vault-page:not(.embedded-readiness) .assistant-item p { font-size:13px!important; line-height:1.65!important; }
+  .app-shell .vault-page .assistant-head,
+  .app-shell .vault-page .assistant-select-label { width:100%; min-width:0; }
+  .app-shell .vault-page .assistant-head h3 {
+    width:100%; max-width:none!important; text-wrap:pretty; overflow-wrap:anywhere; word-break:normal;
+  }
+  .app-shell .vault-page .assistant-select-label select {
+    display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box;
+    padding-inline:12px!important; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+}
+@media (max-width:480px) {
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-steps { grid-template-columns:minmax(0,1fr)!important; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-step { min-height:74px; padding:15px 16px!important; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-step strong { font-size:12px!important; }
+  .app-shell .vault-page:not(.embedded-readiness) .pipeline-step small { font-size:13px!important; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-card,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-card:nth-child(n) { min-height:300px; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(n) { padding:17px!important; }
+}
 @media(max-width:900px) { .portfolio-page .portfolio-grid { grid-template-columns:1fr; } }
 @media(max-width:650px) {
   .portfolio-page .portfolio-canvas,.portfolio-page .portfolio-control-card { padding:22px!important; }
@@ -4024,8 +4120,17 @@ body .app-shell .nav-role-pill button,.app-shell .workspace-nav-link { font-size
   .app-shell .portfolio-stat-art { min-height:88px!important; }
   .app-shell .portfolio-art-blob { width:104px!important; height:92px!important; }
   .app-shell .portfolio-stat-art svg { width:58px!important; height:58px!important; }
-  .app-shell .portfolio-page .portfolio-mini-row { grid-template-columns:minmax(0,1fr) auto!important; }
+  .app-shell .portfolio-page .portfolio-mini-row {
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:10px!important;
+    align-items:start!important;
+    padding:18px!important;
+  }
+  .app-shell .portfolio-page .portfolio-mini-row>div { grid-column:1!important; grid-row:1!important; }
+  .app-shell .portfolio-page .portfolio-mini-row>strong:last-child { grid-column:1!important; grid-row:3!important; justify-self:start!important; }
   .app-shell .portfolio-page .portfolio-mini-row .verif-badge {
+    grid-column:1!important;
+    grid-row:2!important;
     justify-self:start!important;
     width:max-content!important;
     max-width:100%!important;
@@ -4038,6 +4143,23 @@ body .app-shell .nav-role-pill button,.app-shell .workspace-nav-link { font-size
   .app-shell .page-heading .button-row .profile-section-tabs { flex:1 1 100%; width:100%; max-width:none; }
   .app-shell .page-heading .button-row>.btn { min-height:40px!important; }
   .app-shell .page-heading .button-row .profile-signout-btn { flex:0 0 auto; }
+}
+
+/* Keep Profile preference copy and controls readable side by side on phones. */
+@media(max-width:650px) {
+  .app-shell .preferences .preference-row {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:14px;
+    min-width:0;
+    padding:20px 0!important;
+  }
+  .app-shell .preferences .preference-row>div { min-width:0; gap:7px; }
+  .app-shell .preferences .preference-row b { font-size:13px!important; line-height:1.4; }
+  .app-shell .preferences .preference-row small { min-width:0; font-size:12px!important; line-height:1.55!important; overflow-wrap:anywhere; }
+  .app-shell .preferences .preference-row>.btn { min-height:44px; max-width:155px; padding-inline:15px!important; font-size:12px!important; white-space:nowrap; }
+  .app-shell .preferences .preference-row>.toggle { width:54px; height:32px; }
 }
 
 /* Mobile layout-only guardrails: preserve the theme while preventing controls from clipping. */

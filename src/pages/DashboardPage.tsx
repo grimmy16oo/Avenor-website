@@ -63,17 +63,16 @@ export default function Dashboard({
       ),
     [dues],
   );
-  const rangeMultiplier =
-    range === "30D" ? 30 / 7 : range === "3M" ? 13 : range === "1Y" ? 52 : 1;
   const periodStart = new Date();
+  periodStart.setHours(0, 0, 0, 0);
   periodStart.setDate(periodStart.getDate() - (range === "30D" ? 30 : range === "3M" ? 90 : range === "1Y" ? 365 : 7));
   const periodTransactions = sales.filter((tx) => new Date(`${tx.dateKey}T00:00:00`) >= periodStart);
   const periodSales = periodTransactions.filter((tx) => tx.type === "sale").reduce((sum, tx) => sum + tx.amount, 0);
   const periodPurchases = periodTransactions.filter((tx) => tx.type === "purchase").reduce((sum, tx) => sum + tx.amount, 0);
   const periodExpenses = periodTransactions.filter((tx) => tx.type === "expense").reduce((sum, tx) => sum + tx.amount, 0);
+  const rangeMultiplier = range === "30D" ? 30 / 7 : range === "3M" ? 13 : range === "1Y" ? 52 : 1;
   const netCashFlow = Math.round(
-    cashflow.reduce((sum, day) => sum + day.sales - day.expenses, 0) *
-      rangeMultiplier,
+    cashflow.reduce((sum, day) => sum + day.sales - day.expenses, 0) * rangeMultiplier,
   );
   const exportCashFlowReport = () => {
     if (periodTransactions.length === 0) {

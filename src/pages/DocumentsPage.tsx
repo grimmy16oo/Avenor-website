@@ -179,7 +179,7 @@ export default function DocumentsPage({
 
     setDocuments((prev) => [newDoc, ...prev]);
     setActiveDoc(newDoc);
-    notify('Document uploaded and Bangla/English OCR extracted.');
+    notify('Document saved. A sample Bangla/English extraction is ready for review.');
   };
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -320,7 +320,7 @@ export default function DocumentsPage({
             <span className="eyebrow">{bn ? 'এআই প্রক্রিয়াকরণ' : 'SMART PROCESSING PIPELINE'}</span>
             <h3>{bn ? 'অসংগঠিত নথি থেকে কাঠামোবদ্ধ ব্যবসায়িক তথ্য' : 'From raw upload to verified structured records'}</h3>
           </div>
-          <span className="pill-soft">PyMuPDF · Bangla/EN OCR · Human Confirmation</span>
+          <span className="pill-soft">Demo extraction · Bangla/EN review · Human confirmation</span>
         </div>
         <div className="pipeline-steps">
           {[

@@ -1,4 +1,5 @@
-import { useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import { useEffect, useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Check,
   Copy,
@@ -67,7 +68,11 @@ export default function PortfolioPage({
   embedded = false,
 }: Props) {
   const bn = language === 'bn';
-  const [investorPreview, setInvestorPreview] = useState(false);
+  const [searchParams] = useSearchParams();
+  const sharedToken = searchParams.get('share');
+  const sharedLink = shareLinks.find((link) => link.token === sharedToken);
+  const sharedLinkValid = Boolean(sharedLink && sharedLink.status === 'Active' && new Date(`${sharedLink.expiresAt}T23:59:59`) >= new Date());
+  const [investorPreview, setInvestorPreview] = useState(Boolean(sharedToken));
   const [enabledSections, setEnabledSections] = useState<string[]>([...ALL_SECTIONS]);
   const [recipientName, setRecipientName] = useState('');
   const [recipientOrg, setRecipientOrg] = useState('');
@@ -75,6 +80,22 @@ export default function PortfolioPage({
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>(() =>
     documents.filter((d) => d.sharedWithInvestors).map((d) => d.id),
   );
+
+  useEffect(() => {
+    if (!sharedToken) return;
+    if (!sharedLinkValid || !sharedLink) {
+      setInvestorPreview(true);
+      setEnabledSections([]);
+      setSelectedDocIds([]);
+      return;
+    }
+    setInvestorPreview(true);
+    setEnabledSections(sharedLink.sections);
+    setSelectedDocIds(sharedLink.allowedDocIds);
+    setAccessLogs((previous) => previous.some((log) => log.linkToken === sharedToken)
+      ? previous
+      : [{ id: `log-${Date.now().toString(36)}`, viewer: sharedLink.recipientName, org: sharedLink.recipientOrg, accessedAt: 'Just now', sectionsViewed: sharedLink.sections, linkToken: sharedToken }, ...previous]);
+  }, [sharedToken, sharedLinkValid, sharedLink, setAccessLogs]);
 
   const summary = useMemo(() => {
     const salesTotal = transactions.filter((t) => t.type === 'sale').reduce((s, t) => s + t.amount, 0);
@@ -141,13 +162,19 @@ export default function PortfolioPage({
   };
 
   const simulateInvestorView = (link: ShareLink) => {
+    if (link.status !== 'Active' || new Date(`${link.expiresAt}T23:59:59`) < new Date()) {
+      notify('This share link has expired or been revoked.');
+      return;
+    }
+    setEnabledSections(link.sections);
+    setSelectedDocIds(link.allowedDocIds);
     setAccessLogs((prev) => [
       {
         id: 'log-' + Date.now().toString(36),
         viewer: link.recipientName,
         org: link.recipientOrg,
         accessedAt: 'Just now',
-        sectionsViewed: link.sections.slice(0, 3),
+        sectionsViewed: link.sections,
         linkToken: link.token,
       },
       ...prev,
@@ -168,6 +195,7 @@ export default function PortfolioPage({
 
   return (
     <div className="portfolio-page">
+      {sharedToken && !sharedLinkValid && <div className="portfolio-link-notice" role="status">This portfolio link is unavailable. It may have expired or been revoked.</div>}
       {!embedded ? (
         <Heading
           eyebrow={bn ? 'স্বয়ংক্রিয় এসএমই পোর্টফোলিও' : 'AUTOMATED SME PORTFOLIO'}
@@ -443,8 +471,11 @@ export default function PortfolioPage({
               </form>
 
               <div className="share-links-list">
-                {shareLinks.map((link) => (
-                  <div key={link.id} className={`share-link-item ${link.status === 'Revoked' ? 'revoked' : ''}`}>
+                {shareLinks.length === 0 && <div className="capital-empty-state"><strong>No share links yet</strong><span>Create a link after selecting the sections and documents an investor may view.</span></div>}
+                {shareLinks.map((link) => {
+                  const expired = new Date(`${link.expiresAt}T23:59:59`) < new Date();
+                  const active = link.status === 'Active' && !expired;
+                  return <div key={link.id} className={`share-link-item ${active ? '' : 'revoked'}`}>
                     <div>
                       <strong>{link.recipientName}</strong>
                       <small>
@@ -452,13 +483,13 @@ export default function PortfolioPage({
                       </small>
                     </div>
                     <div className="share-link-btns">
-                      {link.status === 'Active' && (
+                      {active && (
                         <>
                           <button type="button" className="btn btn-quiet btn-sm" onClick={() => copyLink(link.token)}>
                             <Copy size={13} /> Copy
                           </button>
                           <button type="button" className="btn btn-quiet btn-sm" onClick={() => simulateInvestorView(link)}>
-                            <Eye size={13} /> Test view
+                            <Eye size={13} /> Demo preview
                           </button>
                           <button type="button" className="btn btn-quiet btn-sm" onClick={() => revokeLink(link.id)}>
                             <XCircle size={13} /> Revoke
@@ -466,8 +497,8 @@ export default function PortfolioPage({
                         </>
                       )}
                     </div>
-                  </div>
-                ))}
+                  </div>;
+                })}
               </div>
             </section>
 

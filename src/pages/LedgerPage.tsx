@@ -236,10 +236,10 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
           {selected.invoiceNo && <><span>Invoice #</span><b>{selected.invoiceNo}</b></>}
           <div className="verif-actions-row">
             <button type="button" className="btn btn-quiet btn-sm" onClick={() => setVerification(selected.id, 'externally-matched', 'Matched with MFS / Bank statement')}>
-              <ShieldCheck size={13} /> Match MFS/Bank
+              <ShieldCheck size={13} /> Demo: match MFS/Bank
             </button>
             <button type="button" className="btn btn-quiet btn-sm" onClick={() => setVerification(selected.id, 'counterparty-confirmed', 'Confirmed by buyer/supplier')}>
-              <Check size={13} /> Counterparty confirm
+              <Check size={13} /> Demo: confirm counterparty
             </button>
           </div>
           {selected.auditTrail && selected.auditTrail.length > 0 && (

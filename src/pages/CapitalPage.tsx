@@ -29,6 +29,7 @@ import { Heading } from '../components/ui/shared';
 type Props = {
   language: 'bn' | 'en';
   roleMode: 'sme' | 'partner';
+  setRoleMode: Dispatch<SetStateAction<'sme' | 'partner'>>;
   smes: MarketplaceSME[];
   requests: ConnectionRequest[];
   setRequests: Dispatch<SetStateAction<ConnectionRequest[]>>;
@@ -44,6 +45,7 @@ type Props = {
 export default function CapitalPage({
   language,
   roleMode,
+  setRoleMode,
   smes,
   requests,
   setRequests,
@@ -209,6 +211,11 @@ export default function CapitalPage({
         }
         action={
           <div className="capital-controls-bar">
+            <div className="capital-role-switch" role="group" aria-label="Demo role">
+              <span>Demo view</span>
+              <button type="button" aria-pressed={roleMode === 'sme'} className={roleMode === 'sme' ? 'active' : ''} onClick={() => setRoleMode('sme')}>SME owner</button>
+              <button type="button" aria-pressed={roleMode === 'partner'} className={roleMode === 'partner' ? 'active' : ''} onClick={() => setRoleMode('partner')}>Partner</button>
+            </div>
             <div className="tabs" role="group" aria-label="Module switch">
               <button
                 type="button"
@@ -301,6 +308,7 @@ export default function CapitalPage({
             )}
 
             <div className="sme-discovery-list">
+              {filteredSmes.length === 0 && <div className="capital-empty-state"><strong>No SMEs match these filters</strong><span>Try another search term or industry.</span></div>}
               {filteredSmes.map((sme) => (
                 <article key={sme.id} className="sme-market-card">
                   <div className="sme-card-head">
@@ -373,6 +381,7 @@ export default function CapitalPage({
             <section className="panel capital-side-card">
               <h3>Requests & Proposals</h3>
               <div className="requests-list">
+                {requests.length === 0 && <div className="capital-empty-state"><strong>No requests yet</strong><span>Connection and document requests will appear here.</span></div>}
                 {requests.map((req) => (
                   <div key={req.id} className="request-item">
                     <div className="request-top">
@@ -418,6 +427,7 @@ export default function CapitalPage({
             <section className="panel capital-side-card">
               <h3>In-Platform Messaging</h3>
               <div className="chat-thread">
+                {messages.length === 0 && <div className="capital-empty-state"><strong>No messages yet</strong><span>Start a conversation when you connect with an SME or partner.</span></div>}
                 {messages.map((m) => (
                   <div key={m.id} className={`chat-bubble ${m.role === 'SME' ? 'sme' : 'investor'}`}>
                     <small>
@@ -453,6 +463,7 @@ export default function CapitalPage({
             </div>
 
             <div className="invoice-app-list">
+              {invoiceApps.length === 0 && <div className="capital-empty-state"><strong>No invoice applications yet</strong><span>Submitted invoices and their status will appear here.</span></div>}
               {invoiceApps.map((app) => (
                 <article key={app.id} className="invoice-app-card">
                   <div className="invoice-app-top">
@@ -509,11 +520,11 @@ export default function CapitalPage({
 
                   <div className="invoice-app-actions">
                     <button type="button" className="btn btn-quiet btn-sm" onClick={() => toggleBuyerConfirm(app.id)}>
-                      {app.buyerConfirmed ? 'Buyer Confirmed' : 'Trigger Buyer Confirmation'}
+                      {app.buyerConfirmed ? 'Buyer Confirmed · Demo' : 'Demo: simulate buyer confirmation'}
                     </button>
                     {roleView === 'partner' && app.status === 'Under Review' && (
                       <button type="button" className="btn btn-primary btn-sm" onClick={() => submitPartnerOffer(app)}>
-                        Submit 85% Financing Offer
+                        Demo: submit 85% financing offer
                       </button>
                     )}
                     {roleView === 'partner' && app.status === 'Disbursed' && (

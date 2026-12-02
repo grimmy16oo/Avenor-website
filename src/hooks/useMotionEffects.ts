@@ -88,36 +88,51 @@ export function useMotionEffects() {
       if (reducedMotion || frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        parallaxTargets.forEach(node => {
-          const bounds = node.getBoundingClientRect();
-          const offset = Math.max(-10, Math.min(10, (window.innerHeight / 2 - bounds.top) * 0.024));
-          node.style.setProperty('--parallax-y', `${offset}px`);
+        const vh = window.innerHeight;
+        const center = vh * .49;
+        const range = Math.max(1, vh * .76);
+
+        // Batch all DOM reads first to avoid forced synchronous layout thrashing
+        const pReads = parallaxTargets.map(node => ({
+          node,
+          top: node.getBoundingClientRect().top,
+        }));
+        const cReads = scrollCards.map(card => ({
+          card,
+          bounds: card.getBoundingClientRect(),
+        }));
+        const iReads = cardImages.map(img => ({
+          img,
+          bounds: img.getBoundingClientRect(),
+        }));
+        const bReads = bgLayers.map(layer => ({
+          layer,
+          bounds: layer.getBoundingClientRect(),
+        }));
+
+        // Batch all style writes
+        pReads.forEach(({ node, top }) => {
+          const offset = Math.max(-10, Math.min(10, (vh / 2 - top) * 0.024));
+          node.style.setProperty('--parallax-y', `${offset.toFixed(1)}px`);
         });
-        const center = window.innerHeight * .49;
-        const range = Math.max(1, window.innerHeight * .76);
-        scrollCards.forEach(card => {
-          const bounds = card.getBoundingClientRect();
-          if (bounds.bottom < -range || bounds.top > window.innerHeight + range) return;
+        cReads.forEach(({ card, bounds }) => {
+          if (bounds.bottom < -range || bounds.top > vh + range) return;
           const distance = Math.max(-1, Math.min(1, (bounds.top + bounds.height * .5 - center) / range));
           const depth = 1 - Math.abs(distance);
-          card.style.setProperty('--scroll-card-y', `${distance * 12}px`);
-          card.style.setProperty('--scroll-card-scale', String(.976 + depth * .024));
-          card.style.setProperty('--scroll-card-rotate', `${distance * .42}deg`);
-          card.style.setProperty('--scroll-card-depth', String(depth));
-          if (!card.classList.contains('landing-feature-card')) card.style.zIndex = String(Math.round(depth * 10));
+          card.style.setProperty('--scroll-card-y', `${(distance * 10).toFixed(1)}px`);
+          card.style.setProperty('--scroll-card-scale', (0.98 + depth * 0.02).toFixed(4));
+          card.style.setProperty('--scroll-card-rotate', `${(distance * 0.35).toFixed(2)}deg`);
         });
-        cardImages.forEach(img => {
-          const bounds = img.getBoundingClientRect();
-          if (bounds.bottom < -range || bounds.top > window.innerHeight + range) return;
+        iReads.forEach(({ img, bounds }) => {
+          if (bounds.bottom < -range || bounds.top > vh + range) return;
           const dist = Math.max(-1, Math.min(1, (bounds.top + bounds.height * .5 - center) / range));
-          img.style.setProperty('--img-parallax-y', `${(dist * -7).toFixed(2)}px`);
+          img.style.setProperty('--img-parallax-y', `${(dist * -7).toFixed(1)}px`);
         });
-        bgLayers.forEach(layer => {
-          const bounds = layer.getBoundingClientRect();
-          if (bounds.bottom < -range || bounds.top > window.innerHeight + range) return;
+        bReads.forEach(({ layer, bounds }) => {
+          if (bounds.bottom < -range || bounds.top > vh + range) return;
           const dist = Math.max(-1, Math.min(1, (bounds.top + bounds.height * .5 - center) / range));
           const amplitude = layer.classList.contains('hero-decoration') ? 20 : 12;
-          layer.style.setProperty('--bg-parallax-y', `${(dist * amplitude).toFixed(2)}px`);
+          layer.style.setProperty('--bg-parallax-y', `${(dist * amplitude).toFixed(1)}px`);
         });
       });
     };

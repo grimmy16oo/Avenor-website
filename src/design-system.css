@@ -1488,7 +1488,7 @@ h1 *,h2 *,h3 *,h4 *,h5 *,h6 *,
     width: 300%!important;
     height: 100%!important;
     transform: translate3d(var(--story-x, 0%), 0, 0)!important;
-    transition: transform 120ms linear!important;
+    transition: none!important;
     will-change: transform;
   }
   .landing-story .story-card {
@@ -2761,6 +2761,19 @@ h1 *,h2 *,h3 *,h4 *,h5 *,h6 *,
 .cashflow-svg .chart-line-expenses {
   stroke-dasharray: 1000;
   stroke-dashoffset: 1000;
+}
+
+/* Remove 120ms CSS transition fighting rAF scroll updates and use GPU scaleX for story progress. */
+.landing-story .story-track,
+.landing-story .story-orbit {
+  transition: none!important;
+}
+.landing-story .story-progress > span {
+  width: 100%!important;
+  transform: scaleX(var(--story-progress, 0));
+  transform-origin: left center;
+  transition: none!important;
+  will-change: transform;
 }
 .cashflow-svg.is-entered .chart-line-sales {
   animation: chart-draw 920ms cubic-bezier(.22, 1, .36, 1) forwards;

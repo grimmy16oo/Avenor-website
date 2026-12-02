@@ -40,23 +40,21 @@ function ScrollStory() {
         const travel = Math.max(1, section.offsetHeight - window.innerHeight);
         const progress = Math.max(0, Math.min(1, -bounds.top / travel));
         const step = Math.min(storySteps.length - 1, Math.round(progress * (storySteps.length - 1)));
-        section.style.setProperty('--story-progress', String(progress));
-        section.style.setProperty('--story-x', `${progress * -66.6667}%`);
-        section.style.setProperty('--story-width', `${progress * 100}%`);
-        section.style.setProperty('--story-dash-offset', `${540 * (1 - progress)}`);
-        section.style.setProperty('--story-bar-opacity', String(.55 + progress * .35));
-        section.style.setProperty('--story-bar-scale', String(.78 + progress * .22));
-        section.style.setProperty('--story-orbit-y', `${(.5 - progress) * 34}px`);
+        section.style.setProperty('--story-progress', progress.toFixed(4));
+        section.style.setProperty('--story-x', `${(progress * -66.6667).toFixed(3)}%`);
+        section.style.setProperty('--story-dash-offset', `${(540 * (1 - progress)).toFixed(1)}`);
+        section.style.setProperty('--story-bar-opacity', (.55 + progress * .35).toFixed(3));
+        section.style.setProperty('--story-bar-scale', (.78 + progress * .22).toFixed(3));
+        section.style.setProperty('--story-orbit-y', `${((.5 - progress) * 34).toFixed(1)}px`);
         cards.forEach((card, index) => {
           const distance = index - progress * (storySteps.length - 1);
-          const depth = Math.max(0, 1 - Math.abs(distance));
-          card.style.setProperty('--story-card-scale', String(1 - Math.min(.075, Math.abs(distance) * .038)));
-          card.style.setProperty('--story-card-rotate', `${Math.max(-1.5, Math.min(1.5, distance * 1.15))}deg`);
-          card.style.setProperty('--story-card-y', `${Math.min(11, Math.abs(distance) * 6)}px`);
-          card.style.setProperty('--story-card-depth', String(depth));
-          card.style.zIndex = String(Math.round(depth * 10));
+          card.style.setProperty('--story-card-scale', (1 - Math.min(.06, Math.abs(distance) * .03)).toFixed(4));
+          card.style.setProperty('--story-card-rotate', `${Math.max(-1.2, Math.min(1.2, distance * .9)).toFixed(2)}deg`);
+          card.style.setProperty('--story-card-y', `${Math.min(10, Math.abs(distance) * 5).toFixed(1)}px`);
         });
-        section.dataset.storyStep = String(step);
+        if (section.dataset.storyStep !== String(step)) {
+          section.dataset.storyStep = String(step);
+        }
       });
     };
 

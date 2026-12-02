@@ -36,55 +36,7 @@ function ScrollStory() {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
         frame = 0;
-        const isCompact = window.matchMedia('(max-width: 900px)').matches;
         const bounds = section.getBoundingClientRect();
-
-        if (isCompact) {
-          const totalTravel = Math.max(1, section.offsetHeight - window.innerHeight * 0.5);
-          const progress = Math.max(0, Math.min(1, (window.innerHeight * 0.6 - bounds.top) / totalTravel));
-          const viewportCenter = window.innerHeight * 0.52;
-          const range = Math.max(1, window.innerHeight * 0.65);
-
-          let activeStep = 0;
-          let bestDistance = Infinity;
-
-          cards.forEach((card, index) => {
-            const cardBounds = card.getBoundingClientRect();
-            const cardCenter = cardBounds.top + cardBounds.height * 0.5;
-            const rawDist = (cardCenter - viewportCenter) / range;
-            const distance = Math.max(-1, Math.min(1, rawDist));
-            const depth = Math.max(0, 1 - Math.abs(distance));
-
-            if (Math.abs(cardCenter - viewportCenter) < bestDistance) {
-              bestDistance = Math.abs(cardCenter - viewportCenter);
-              activeStep = index;
-            }
-
-            if (cardBounds.top < window.innerHeight * 0.88) {
-              card.dataset.cardVisible = 'true';
-            }
-
-            card.style.setProperty('--story-card-scale', String(0.955 + depth * 0.045));
-            card.style.setProperty('--story-card-rotate', `${distance * 0.85}deg`);
-            card.style.setProperty('--story-card-y', `${distance * 12}px`);
-            card.style.setProperty('--story-card-depth', String(depth));
-
-            const enterProgress = Math.max(0, Math.min(1, (window.innerHeight * 0.92 - cardBounds.top) / (window.innerHeight * 0.55)));
-            if (index === 0) {
-              section.style.setProperty('--story-dash-offset', `${540 * (1 - enterProgress)}`);
-            }
-            if (index === 1) {
-              section.style.setProperty('--story-bar-opacity', String(0.45 + enterProgress * 0.55));
-              section.style.setProperty('--story-bar-scale', String(0.55 + enterProgress * 0.45));
-            }
-          });
-
-          section.style.setProperty('--story-progress', String(progress));
-          section.style.setProperty('--story-width', `${progress * 100}%`);
-          section.dataset.storyStep = String(activeStep);
-          return;
-        }
-
         const travel = Math.max(1, section.offsetHeight - window.innerHeight);
         const progress = Math.max(0, Math.min(1, -bounds.top / travel));
         const step = Math.min(storySteps.length - 1, Math.round(progress * (storySteps.length - 1)));
@@ -122,11 +74,6 @@ function ScrollStory() {
   const jumpToStep = (index: number) => {
     const section = sectionRef.current;
     if (!section) return;
-    if (window.matchMedia('(max-width: 900px)').matches) {
-      section.querySelectorAll<HTMLElement>('.story-card')[index]?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-      section.dataset.storyStep = String(index);
-      return;
-    }
     const sectionTop = section.getBoundingClientRect().top + window.scrollY;
     const travel = Math.max(0, section.offsetHeight - window.innerHeight);
     window.scrollTo({ top: sectionTop + travel * (index / (storySteps.length - 1)), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

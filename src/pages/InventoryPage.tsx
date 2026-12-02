@@ -1,4 +1,4 @@
-﻿import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Boxes, Check, ChevronDown, Package, Plus, Search, SlidersHorizontal, Wallet, X } from 'lucide-react';
 import { BDT, type Product } from '../data/mockData';
 import { Heading, Metric } from '../components/ui/shared';
@@ -122,13 +122,344 @@ export default function Inventory({items,add,update,adjust,movements,language}:P
       </div>
     </section>
 
-    {open&&<div className="modal-backdrop" onClick={()=>{setOpen(false);setEdit(false)}}><form className="modal-card inventory-product-form" onClick={event=>event.stopPropagation()} onSubmit={saveProduct}><div className="modal-head"><div><h2>{edit?(isBn?'পণ্য সম্পাদনা':'Edit product'):(isBn?'পণ্য যোগ করুন':'Add a product')}</h2><p>{edit?(isBn?'দাম, মজুত ও বিক্রির গতি হালনাগাদ করুন।':'Update pricing, stock and velocity details.'):(isBn?'আপনার তালিকায় নতুন পণ্য যোগ করুন।':'Add a new item to your catalog.')}</p></div><button type="button" className="icon-btn" aria-label={isBn?'বন্ধ করুন':'Close'} onClick={()=>{setOpen(false);setEdit(false)}}><X size={18}/></button></div>
-      <label>{isBn?'পণ্যের নাম':'Product name'}<input required value={draft.name} onChange={event=>setDraft({...draft,name:event.target.value})} placeholder={isBn?'যেমন: সুতি কুর্তা':'e.g. Cotton kurta'}/></label><label>{isBn?'বিভাগ':'Category'}<select value={draft.category} onChange={event=>setDraft({...draft,category:event.target.value})}>{categories.map(value=><option key={value} value={value}>{categoryLabel(value)}</option>)}</select></label>
-      <div className="form-grid"><label>{isBn?'মজুতের ইউনিট':'Units in stock'}<input required type="number" min="0" value={draft.qty} onChange={event=>setDraft({...draft,qty:event.target.value})}/></label><label>{isBn?'বিক্রির গতি':'Velocity'}<select value={draft.velocity} onChange={event=>setDraft({...draft,velocity:event.target.value as Product['velocity']})}><option value="fast">{isBn?'দ্রুত বিক্রি':'Fast-moving'}</option><option value="slow">{isBn?'ধীর বিক্রি':'Slow-moving'}</option></select></label></div>
-      <div className="form-grid"><label>{isBn?'ক্রয়মূল্য (BDT)':'Cost price (BDT)'}<input required type="number" min="0" value={draft.costPrice} onChange={event=>setDraft({...draft,costPrice:event.target.value})}/></label><label>{isBn?'বিক্রয়মূল্য (BDT)':'Selling price (BDT)'}<input required type="number" min="0" value={draft.sellingPrice} onChange={event=>setDraft({...draft,sellingPrice:event.target.value})}/></label></div>
-      <button className="btn btn-primary inventory-add-cta full-btn"><CheckIcon/> {edit?(isBn?'পরিবর্তন সংরক্ষণ':'Save changes'):(isBn?'পণ্য সংরক্ষণ':'Save product')}</button></form></div>}
+    {open && (() => {
+      const qtyNum = Math.max(0, Number(draft.qty) || 0);
+      const costNum = Math.max(0, Number(draft.costPrice) || 0);
+      const sellNum = Math.max(0, Number(draft.sellingPrice) || 0);
+      const marginPct = sellNum > 0 ? Math.round(((sellNum - costNum) / sellNum) * 100) : 0;
+      const stockVal = qtyNum * costNum;
+      return (
+        <div className="modal-backdrop" onClick={() => { setOpen(false); setEdit(false); }}>
+          <form
+            className="modal-card checkbook-modal is-sale"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-modal-title"
+            onClick={event => event.stopPropagation()}
+            onSubmit={saveProduct}
+          >
+            <div className="checkbook-form-pane">
+              <div className="modal-head">
+                <div>
+                  <div className="eyebrow">{isBn ? 'ক্যাটালগ পণ্য' : 'CATALOG ITEM'}</div>
+                  <h2 id="product-modal-title">{edit ? (isBn ? 'পণ্য সম্পাদনা' : 'Edit product') : (isBn ? 'পণ্য যোগ করুন' : 'Add a product')}</h2>
+                  <p>{edit ? (isBn ? 'দাম, মজুত ও বিক্রির গতি হালনাগাদ করুন।' : 'Update pricing, stock and velocity details.') : (isBn ? 'আপনার তালিকায় নতুন পণ্য যোগ করুন।' : 'Add a new item to your catalog.')}</p>
+                </div>
+                <button type="button" className="icon-btn checkbook-close" aria-label={isBn ? 'বন্ধ করুন' : 'Close'} onClick={() => { setOpen(false); setEdit(false); }}>
+                  <X size={17} />
+                </button>
+              </div>
 
-    {filterOpen&&<div className="transaction-dialog-backdrop" onClick={()=>setFilterOpen(false)}><section className="transaction-dialog inventory-adjust-dialog" role="dialog" aria-modal="true" aria-labelledby="stock-adjust-title" onClick={event=>event.stopPropagation()}><header className="transaction-dialog-head"><div><span className="eyebrow">{isBn?'মজুত হালনাগাদ':'INVENTORY UPDATE'}</span><h2 id="stock-adjust-title">{isBn?'মজুত সমন্বয়':'Adjust stock'}</h2></div><button className="icon-btn" aria-label={isBn?'বন্ধ করুন':'Close'} onClick={()=>setFilterOpen(false)}><X size={17}/></button></header><form onSubmit={event=>{submitHeaderAdjust(event);setFilterOpen(false)}} className="transaction-edit-form"><label>{isBn?'পণ্য':'Product'}<select required value={adjustProduct} onChange={event=>setAdjustProduct(event.target.value)}><option value="">{isBn?'পণ্য বাছুন':'Choose a product'}</option>{items.map(item=><option key={item.name}>{item.name}</option>)}</select></label><div className="transaction-edit-grid"><label>{isBn?'কাজ':'Action'}<select value={adjustKind} onChange={event=>setAdjustKind(event.target.value as typeof adjustKind)}><option value="Stock in">{isBn?'মজুত যোগ':'Stock in'}</option><option value="Stock out">{isBn?'মজুত কমান':'Stock out'}</option></select></label><label>{isBn?'ইউনিট':'Units'}<input required type="number" min="1" value={adjustQty} onChange={event=>setAdjustQty(event.target.value)}/></label></div><label>{isBn?'নোট':'Note'}<input value={adjustNote} onChange={event=>setAdjustNote(event.target.value)} placeholder={isBn?'মজুত, ক্ষতিগ্রস্ত পণ্য...':'Restock, damaged items...'}/></label><div className="transaction-dialog-buttons"><button type="button" className="btn btn-quiet" onClick={()=>setFilterOpen(false)}>{isBn?'বাতিল':'Cancel'}</button><button className="btn btn-primary inventory-add-cta"><ArrowUpRight size={15}/> {isBn?'সমন্বয় সংরক্ষণ':'Save adjustment'}</button></div></form></section></div>}
+              <label className="checkbook-field">
+                <span>{isBn ? 'পণ্যের নাম' : 'Product name'}</span>
+                <div className="checkbook-input-wrap">
+                  <input
+                    required
+                    autoFocus
+                    value={draft.name}
+                    onChange={event => setDraft({ ...draft, name: event.target.value })}
+                    placeholder={isBn ? 'যেমন: সুতি কুর্তা' : 'e.g. Cotton kurta'}
+                  />
+                  <Package size={15} className="checkbook-field-icon" aria-hidden="true" />
+                </div>
+              </label>
+
+              <div className="form-grid">
+                <label className="checkbook-field">
+                  <span>{isBn ? 'বিভাগ' : 'Category'}</span>
+                  <div className="checkbook-input-wrap">
+                    <select value={draft.category} onChange={event => setDraft({ ...draft, category: event.target.value })}>
+                      {categories.map(value => <option key={value} value={value}>{categoryLabel(value)}</option>)}
+                    </select>
+                  </div>
+                </label>
+
+                <label className="checkbook-field">
+                  <span>{isBn ? 'মজুতের ইউনিট' : 'Units in stock'}</span>
+                  <div className="checkbook-amount-wrap">
+                    <span>#</span>
+                    <input
+                      required
+                      type="number"
+                      min="0"
+                      value={draft.qty}
+                      onChange={event => setDraft({ ...draft, qty: event.target.value })}
+                      placeholder="0"
+                    />
+                  </div>
+                </label>
+              </div>
+
+              <div className="checkbook-field">
+                <span>{isBn ? 'বিক্রির গতি' : 'Velocity'}</span>
+                <div className="checkbook-method-pills" role="radiogroup" aria-label={isBn ? 'বিক্রির গতি' : 'Velocity'}>
+                  {(['fast', 'slow'] as const).map(vel => {
+                    const active = draft.velocity === vel;
+                    return (
+                      <button
+                        key={vel}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`checkbook-method-pill ${vel === 'fast' ? 'method-cash' : 'method-nagad'}${active ? ' active' : ''}`}
+                        onClick={() => setDraft({ ...draft, velocity: vel })}
+                      >
+                        {active && <Check size={12} />}
+                        <span>{vel === 'fast' ? (isBn ? 'দ্রুত বিক্রি' : 'Fast-moving') : (isBn ? 'ধীর বিক্রি' : 'Slow-moving')}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="form-grid">
+                <label className="checkbook-field">
+                  <span>{isBn ? 'ক্রয়মূল্য (BDT)' : 'Cost price (BDT)'}</span>
+                  <div className="checkbook-amount-wrap">
+                    <span>৳</span>
+                    <input
+                      required
+                      type="number"
+                      min="0"
+                      value={draft.costPrice}
+                      onChange={event => setDraft({ ...draft, costPrice: event.target.value })}
+                      placeholder="0.00"
+                    />
+                  </div>
+                </label>
+
+                <label className="checkbook-field">
+                  <span>{isBn ? 'বিক্রয়মূল্য (BDT)' : 'Selling price (BDT)'}</span>
+                  <div className="checkbook-amount-wrap">
+                    <span>৳</span>
+                    <input
+                      required
+                      type="number"
+                      min="0"
+                      value={draft.sellingPrice}
+                      onChange={event => setDraft({ ...draft, sellingPrice: event.target.value })}
+                      placeholder="0.00"
+                    />
+                  </div>
+                </label>
+              </div>
+
+              <div className="checkbook-actions">
+                <button type="button" className="btn btn-quiet" onClick={() => { setOpen(false); setEdit(false); }}>
+                  {isBn ? 'বাতিল' : 'Cancel'}
+                </button>
+                <button type="submit" className="btn btn-primary checkbook-save-btn">
+                  <CheckIcon /> {edit ? (isBn ? 'পরিবর্তন সংরক্ষণ' : 'Save changes') : (isBn ? 'পণ্য সংরক্ষণ' : 'Save product')}
+                </button>
+              </div>
+            </div>
+
+            <aside className="checkbook-stub" aria-label={isBn ? 'পণ্যের সারাংশ' : 'Product catalog stub'}>
+              <div className="checkbook-stub-head">
+                <small>{edit ? (isBn ? 'পণ্য হালনাগাদ' : 'UPDATED CATALOG ITEM') : (isBn ? 'নতুন পণ্য' : 'NEW CATALOG ITEM')}</small>
+                <strong>Avenor Ledger</strong>
+              </div>
+
+              <div className="checkbook-perforation" aria-hidden="true" />
+
+              <div className="checkbook-stub-rows">
+                <div>
+                  <span>{isBn ? 'পণ্য' : 'PRODUCT'}</span>
+                  <b>{draft.name.trim() || (isBn ? 'নতুন পণ্য' : 'New product')}</b>
+                </div>
+                <div>
+                  <span>{isBn ? 'বিভাগ' : 'CATEGORY'}</span>
+                  <b>{categoryLabel(draft.category)}</b>
+                </div>
+                <div>
+                  <span>{isBn ? 'মজুত' : 'STOCK'}</span>
+                  <b>{qtyNum} {isBn ? 'ইউনিট' : 'units'}</b>
+                </div>
+                <div>
+                  <span>{isBn ? 'লাভ' : 'MARGIN'}</span>
+                  <b>{marginPct}%</b>
+                </div>
+              </div>
+
+              <div className="checkbook-stub-total">
+                <small>{isBn ? 'মজুতের মূল্য' : 'STOCK VALUE'}</small>
+                <span>{isBn ? 'মোট ক্রয়মূল্য' : 'মোট মূল্য'}</span>
+                <strong>{BDT(stockVal)}</strong>
+              </div>
+
+              <div className="checkbook-stamp" aria-hidden="true">
+                <svg viewBox="0 0 180 68" className="checkbook-stamp-svg" fill="none">
+                  <g transform="rotate(-7 90 34)">
+                    <text x="90" y="24" textAnchor="middle" fill="currentColor" fontSize="16" letterSpacing="0.2">
+                      Check/Verified
+                    </text>
+                    <path d="M46 46c-5-2-9 2-7 5 2 3 8 1 11-3 2-3 5-5 8-3 2 1 1 4-2 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                    <text x="104" y="52" textAnchor="middle" fill="currentColor" fontSize="24" letterSpacing="0.3">
+                      Avenor
+                    </text>
+                  </g>
+                </svg>
+              </div>
+            </aside>
+          </form>
+        </div>
+      );
+    })()}
+
+    {filterOpen && (() => {
+      const selectedItem = items.find(item => item.name === adjustProduct);
+      const currentQty = selectedItem?.qty ?? 0;
+      const deltaQty = Math.max(1, Number(adjustQty) || 1);
+      const isStockIn = adjustKind === 'Stock in';
+      const nextQty = selectedItem
+        ? (isStockIn ? currentQty + deltaQty : Math.max(0, currentQty - deltaQty))
+        : 0;
+      return (
+        <div className="modal-backdrop" onClick={() => setFilterOpen(false)}>
+          <form
+            className={`modal-card checkbook-modal ${isStockIn ? 'is-sale' : 'is-expense'}`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stock-adjust-title"
+            onClick={event => event.stopPropagation()}
+            onSubmit={event => {
+              submitHeaderAdjust(event);
+              setFilterOpen(false);
+            }}
+          >
+            <div className="checkbook-form-pane">
+              <div className="modal-head">
+                <div>
+                  <div className="eyebrow">{isBn ? 'মজুত হালনাগাদ' : 'INVENTORY UPDATE'}</div>
+                  <h2 id="stock-adjust-title">{isBn ? 'মজুত সমন্বয়' : 'Adjust stock'}</h2>
+                  <p>{isBn ? 'পণ্যের মজুতের পরিমাণ হালনাগাদ করুন।' : 'Update stock quantities for a catalog item.'}</p>
+                </div>
+                <button type="button" className="icon-btn checkbook-close" aria-label={isBn ? 'বন্ধ করুন' : 'Close'} onClick={() => setFilterOpen(false)}>
+                  <X size={17} />
+                </button>
+              </div>
+
+              <label className="checkbook-field">
+                <span>{isBn ? 'পণ্য' : 'Product'}</span>
+                <div className="checkbook-input-wrap">
+                  <select required value={adjustProduct} onChange={event => setAdjustProduct(event.target.value)}>
+                    <option value="">{isBn ? 'পণ্য বাছুন' : 'Choose a product'}</option>
+                    {items.map(item => <option key={item.name} value={item.name}>{item.name}</option>)}
+                  </select>
+                </div>
+              </label>
+
+              <div className="checkbook-field">
+                <span>{isBn ? 'কাজ' : 'Action'}</span>
+                <div className="checkbook-method-pills" role="radiogroup" aria-label={isBn ? 'কাজ' : 'Action'}>
+                  {(['Stock in', 'Stock out'] as const).map(kind => {
+                    const active = adjustKind === kind;
+                    return (
+                      <button
+                        key={kind}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`checkbook-method-pill ${kind === 'Stock in' ? 'method-cash' : 'method-nagad'}${active ? ' active' : ''}`}
+                        onClick={() => setAdjustKind(kind)}
+                      >
+                        {active && <Check size={12} />}
+                        <span>{kind === 'Stock in' ? (isBn ? 'মজুত যোগ' : 'Stock in') : (isBn ? 'মজুত কমান' : 'Stock out')}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <label className="checkbook-field">
+                <span>{isBn ? 'ইউনিট' : 'Units'}</span>
+                <div className="checkbook-amount-wrap">
+                  <span>#</span>
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    value={adjustQty}
+                    onChange={event => setAdjustQty(event.target.value)}
+                    placeholder="1"
+                  />
+                </div>
+              </label>
+
+              <label className="checkbook-field">
+                <span>{isBn ? 'নোট' : 'Note'}</span>
+                <div className="checkbook-input-wrap">
+                  <input
+                    value={adjustNote}
+                    onChange={event => setAdjustNote(event.target.value)}
+                    placeholder={isBn ? 'মজুত, ক্ষতিগ্রস্ত পণ্য...' : 'e.g. Restock, damaged items...'}
+                  />
+                  <Package size={15} className="checkbook-field-icon" aria-hidden="true" />
+                </div>
+              </label>
+
+              <div className="checkbook-actions">
+                <button type="button" className="btn btn-quiet" onClick={() => setFilterOpen(false)}>
+                  {isBn ? 'বাতিল' : 'Cancel'}
+                </button>
+                <button type="submit" className="btn btn-primary checkbook-save-btn">
+                  <Check size={15} />
+                  {isBn ? 'সমন্বয় সংরক্ষণ' : 'Save adjustment'}
+                </button>
+              </div>
+            </div>
+
+            <aside className="checkbook-stub" aria-label={isBn ? 'মজুত সারাংশ' : 'Stock adjustment stub'}>
+              <div className="checkbook-stub-head">
+                <small>{isStockIn ? (isBn ? 'মজুত যোগ' : 'TENTATIVE RESTOCK') : (isBn ? 'মজুত কমানো' : 'TENTATIVE DEDUCTION')}</small>
+                <strong>Avenor Ledger</strong>
+              </div>
+
+              <div className="checkbook-perforation" aria-hidden="true" />
+
+              <div className="checkbook-stub-rows">
+                <div>
+                  <span>{isBn ? 'পণ্য' : 'PRODUCT'}</span>
+                  <b>{adjustProduct || (isBn ? 'বাছাই করা হয়নি' : 'Select product')}</b>
+                </div>
+                <div>
+                  <span>{isBn ? 'বর্তমান' : 'CURRENT'}</span>
+                  <b>{selectedItem ? `${currentQty} ${isBn ? 'ইউনিট' : 'units'}` : '—'}</b>
+                </div>
+                <div>
+                  <span>{isBn ? 'পরিবর্তন' : 'CHANGE'}</span>
+                  <b>{isStockIn ? `+${deltaQty}` : `−${deltaQty}`} {isBn ? 'ইউনিট' : 'units'}</b>
+                </div>
+                <div>
+                  <span>{isBn ? 'নোট' : 'NOTE'}</span>
+                  <b>{adjustNote.trim() || (isBn ? 'ম্যানুয়াল সমন্বয়' : 'Manual adjustment')}</b>
+                </div>
+              </div>
+
+              <div className="checkbook-stub-total">
+                <small>{isBn ? 'সমন্বয়ের পর' : 'NEW STOCK'}</small>
+                <span>{isBn ? 'মোট ইউনিট' : 'মোট মজুত'}</span>
+                <strong>{selectedItem ? `${nextQty} ${isBn ? 'টি' : 'units'}` : '—'}</strong>
+              </div>
+
+              <div className="checkbook-stamp" aria-hidden="true">
+                <svg viewBox="0 0 180 68" className="checkbook-stamp-svg" fill="none">
+                  <g transform="rotate(-7 90 34)">
+                    <text x="90" y="24" textAnchor="middle" fill="currentColor" fontSize="16" letterSpacing="0.2">
+                      Check/Verified
+                    </text>
+                    <path d="M46 46c-5-2-9 2-7 5 2 3 8 1 11-3 2-3 5-5 8-3 2 1 1 4-2 5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                    <text x="104" y="52" textAnchor="middle" fill="currentColor" fontSize="24" letterSpacing="0.3">
+                      Avenor
+                    </text>
+                  </g>
+                </svg>
+              </div>
+            </aside>
+          </form>
+        </div>
+      );
+    })()}
   </>;
 }
 function CheckIcon(){return <Check size={16}/>}

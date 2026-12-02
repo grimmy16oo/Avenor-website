@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E3EFE7"/>
+      <stop offset="100%" stop-color="#C8DDD0"/>
+    </linearGradient>
+    <linearGradient id="kurta" x1="28" y1="84" x2="92" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#35684A"/>
+      <stop offset="100%" stop-color="#224732"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="60" fill="url(#bg)"/>
+  <circle cx="96" cy="24" r="22" fill="#F6E7CF" opacity="0.45"/>
+  <!-- Hair back -->
+  <path d="M35 55c0-18 11-31 25-31s25 13 25 31v18c0 6-4 11-9 11H44c-5 0-9-5-9-11V55z" fill="#2A2421"/>
+  <!-- Shoulders / Kurta -->
+  <path d="M22 120c3-22 18-32 38-32s35 10 38 32H22z" fill="url(#kurta)"/>
+  <!-- Subtle dupatta / scarf fold -->
+  <path d="M36 93c8 7 16 11 24 11s16-4 24-11l5 27H31l5-27z" fill="#467E5D" opacity="0.55"/>
+  <!-- Neck -->
+  <rect x="52" y="70" width="16" height="22" rx="8" fill="#D9A382"/>
+  <path d="M52 76c4 3 12 3 16 0" fill="#C48B6A" opacity="0.55"/>
+  <!-- Face -->
+  <path d="M40 53c0-12 9-21 20-21s20 9 20 21c0 14-8 24-20 24s-20-10-20-24z" fill="#E3AF8E"/>
+  <!-- Ears -->
+  <circle cx="40" cy="56" r="3.5" fill="#D8A07E"/>
+  <circle cx="80" cy="56" r="3.5" fill="#D8A07E"/>
+  <!-- Hair front / parting -->
+  <path d="M39 51c1-13 10-21 21-21 11 0 20 8 21 21-4-8-10-12-17-12-4 0-6 2-8 2-2 0-4-2-7-2-5 0-8 4-10 12z" fill="#2A2421"/>
+  <!-- Brows -->
+  <path d="M47 49.5c2.2-1.5 5-1.5 7 0" stroke="#3B2E28" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M66 49.5c2-1.5 4.8-1.5 7 0" stroke="#3B2E28" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <circle cx="50.5" cy="54" r="2.1" fill="#251F1C"/>
+  <circle cx="69.5" cy="54" r="2.1" fill="#251F1C"/>
+  <circle cx="51.2" cy="53.3" r="0.65" fill="#FFFFFF"/>
+  <circle cx="70.2" cy="53.3" r="0.65" fill="#FFFFFF"/>
+  <!-- Bindi -->
+  <circle cx="60" cy="48.5" r="1.4" fill="#2E5A40"/>
+  <!-- Nose -->
+  <path d="M60 54v6.5c0 1.2 1.2 1.8 2 1.8" stroke="#C48A68" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Warm smile -->
+  <path d="M54 66.5c3.5 3 8.5 3 12 0" stroke="#A85C4D" stroke-width="1.9" stroke-linecap="round"/>
+  <!-- Soft blush -->
+  <ellipse cx="46.5" cy="60.5" rx="3.5" ry="2" fill="#D68374" opacity="0.28"/>
+  <ellipse cx="73.5" cy="60.5" rx="3.5" ry="2" fill="#D68374" opacity="0.28"/>
+</svg>

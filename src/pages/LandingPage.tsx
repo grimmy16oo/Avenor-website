@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowDownRight, ArrowUpRight, BarChart3, Check, ChevronDown, Package, ShieldCheck, Wallet } from 'lucide-react';
 import SiteNav from '../components/layout/SiteNav';
+import type { UserProfile } from '../App';
 
 const contours = Array.from({ length: 31 }, (_, index) => {
   const y = index * 30 - 15;
@@ -162,9 +163,9 @@ function ScrollStory() {
   </section>;
 }
 
-export default function LandingPage() {
+export default function LandingPage({ user, onSignIn, onSignOut, language = 'en' }: { user?: UserProfile; onSignIn?: (details?: { name?: string; email?: string }) => void; onSignOut?: () => void; language?: 'bn' | 'en' }) {
   return <main className="landing-page">
-    <SiteNav />
+    <SiteNav user={user} onSignIn={onSignIn} onSignOut={onSignOut} language={language} />
 
     <section className="landing-hero" aria-labelledby="landing-title">
       <svg className="contour-art" viewBox="0 0 1440 860" preserveAspectRatio="none" aria-hidden="true">

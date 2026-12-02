@@ -79,7 +79,7 @@ export default function Ledger({language,setModal,sales,setSales,range,setRange}
     allMethods:'All methods',export:'Export',csv:'Download CSV',pdf:'PDF / Print',showing:'Showing',entries:'entries',filteredTotals:'Filtered totals',
     description:'DESCRIPTION',customer:'CUSTOMER / PAYEE',date:'DATE',type:'TYPE',method:'PAYMENT METHOD',amount:'AMOUNT',rowActions:'Transaction actions',
     noRows:'No transactions match these filters.',view:'View details',edit:'Edit entry',delete:'Delete entry',close:'Close',save:'Save changes',cancel:'Cancel',
-    saleKind:'Income',expenseKind:'Expense',transactionDetails:'Transaction details',deleteQuestion:'Delete this transaction?',deleteHelp:'This removes it from the current demo workspace.',
+    saleKind:'Income',expenseKind:'Expense',transactionDetails:'Transaction details',deleteQuestion:'Delete this transaction?',deleteHelp:'This removes it from your workspace ledger.',
     periodHint:'Transactions in this period',methodHint:'Reconcile cash, MFS, and bank payments'
   };
 

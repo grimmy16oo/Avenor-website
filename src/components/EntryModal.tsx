@@ -1,16 +1,213 @@
 import { useState } from 'react';
-import { Check, X } from 'lucide-react';
-import type { PaymentMethod } from '../data/mockData';
+import { Check, Search, ShoppingBag, X } from 'lucide-react';
+import { BDT, type PaymentMethod } from '../data/mockData';
 
-function EntryModal({kind,close,save}:{kind:'sale'|'expense';close:()=>void;save:(title:string,amount:number,person:string,paymentMethod:PaymentMethod)=>void}) {
-  const [desc,setDesc] = useState(''); const [amount,setAmount] = useState(''); const [person,setPerson] = useState(''); const [paymentMethod,setPaymentMethod] = useState<PaymentMethod>('Cash');
-  return <div className="modal-backdrop" onClick={close}><form className="modal-card" onClick={event=>event.stopPropagation()} onSubmit={event=>{event.preventDefault();save(desc,Number(amount),person||'Maya Boutique',paymentMethod);}}>
-    <div className="modal-head"><div><div className="eyebrow">NEW TRANSACTION</div><h2>{kind==='sale'?'Record a sale':'Add an expense'}</h2><p>Enter the details to update your books.</p></div><button type="button" className="icon-btn" onClick={close} aria-label="Close"><X size={18}/></button></div>
-    <label>{kind==='sale'?'Sale description':'Expense description'}<input required autoFocus value={desc} onChange={event=>setDesc(event.target.value)} placeholder={kind==='sale'?'e.g. Cotton saree':'e.g. Stock purchase'}/></label>
-    <label>Amount (BDT)<div className="money-input"><span>৳</span><input required type="number" min="1" value={amount} onChange={event=>setAmount(event.target.value)} placeholder="0.00"/></div></label>
-    <label>Customer / payee<input value={person} onChange={event=>setPerson(event.target.value)} placeholder="e.g. Rahim Store"/></label>
-    <label>Payment method<select value={paymentMethod} onChange={event=>setPaymentMethod(event.target.value as PaymentMethod)}><option>Cash</option><option>bKash</option><option>Nagad</option><option>Bank</option></select></label>
-    <div className="modal-buttons"><button type="button" className="btn btn-quiet" onClick={close}>Cancel</button><button className="btn btn-primary"><Check size={16}/> Save {kind==='sale'?'sale':'expense'}</button></div>
-  </form></div>;
+const METHODS: PaymentMethod[] = ['Cash', 'bKash', 'Nagad', 'Bank'];
+
+function EntryModal({
+  kind,
+  language = 'en',
+  close,
+  save,
+}: {
+  kind: 'sale' | 'expense';
+  language?: 'bn' | 'en';
+  close: () => void;
+  save: (title: string, amount: number, person: string, paymentMethod: PaymentMethod) => void;
+}) {
+  const [desc, setDesc] = useState('');
+  const [amount, setAmount] = useState('');
+  const [person, setPerson] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Cash');
+
+  const bn = language === 'bn';
+  const isSale = kind === 'sale';
+  const numericAmount = Number(amount) || 0;
+  const formattedTotal = BDT(numericAmount);
+  const todayLabel = new Intl.DateTimeFormat(bn ? 'bn-BD' : 'en-BD', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date());
+
+  return (
+    <div className="modal-backdrop" onClick={close}>
+      <form
+        className={`modal-card checkbook-modal ${isSale ? 'is-sale' : 'is-expense'}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="entry-modal-title"
+        onClick={event => event.stopPropagation()}
+        onSubmit={event => {
+          event.preventDefault();
+          save(desc.trim(), Number(amount), person.trim() || 'Maya Boutique', paymentMethod);
+        }}
+      >
+        <div className="checkbook-form-pane">
+          <div className="modal-head">
+            <div>
+              <div className="eyebrow">{bn ? 'নতুন লেনদেন' : 'NEW TRANSACTION'}</div>
+              <h2 id="entry-modal-title">
+                {bn ? (isSale ? 'বিক্রি লিখুন' : 'খরচ যোগ করুন') : (isSale ? 'Record a sale' : 'Add an expense')}
+              </h2>
+              <p>{bn ? 'আপনার হিসাবের খাতা হালনাগাদ করতে তথ্য দিন।' : 'Enter the details to update your books.'}</p>
+            </div>
+            <button type="button" className="icon-btn checkbook-close" onClick={close} aria-label="Close">
+              <X size={17} />
+            </button>
+          </div>
+
+          <label className="checkbook-field">
+            <span>{bn ? (isSale ? 'বিক্রির বিবরণ' : 'খরচের বিবরণ') : (isSale ? 'Sale description' : 'Expense description')}</span>
+            <div className="checkbook-input-wrap">
+              <input
+                required
+                autoFocus
+                value={desc}
+                onChange={event => setDesc(event.target.value)}
+                placeholder={isSale ? (bn ? 'যেমন: কটন শাড়ি' : 'e.g. Embroidered Panjabi') : (bn ? 'যেমন: কাপড় কেনা' : 'e.g. Fabric supply')}
+              />
+              <ShoppingBag size={15} className="checkbook-field-icon" aria-hidden="true" />
+            </div>
+          </label>
+
+          <label className="checkbook-field">
+            <span>{bn ? 'পরিমাণ (টাকা)' : 'Amount (BDT)'}</span>
+            <div className="checkbook-amount-wrap">
+              <span>৳</span>
+              <input
+                required
+                type="number"
+                min="1"
+                step="any"
+                value={amount}
+                onChange={event => setAmount(event.target.value)}
+                placeholder="0.00"
+              />
+            </div>
+          </label>
+
+          <label className="checkbook-field">
+            <span>{bn ? 'ক্রেতা / প্রাপক' : 'Customer / payee'}</span>
+            <div className="checkbook-input-wrap">
+              <input
+                value={person}
+                onChange={event => setPerson(event.target.value)}
+                placeholder={isSale ? (bn ? 'যেমন: রহিম স্টোর' : 'e.g. Rahim Store') : (bn ? 'যেমন: ইসলামপুর টেক্সটাইল' : 'e.g. Islampur Textiles')}
+              />
+              <Search size={15} className="checkbook-field-icon" aria-hidden="true" />
+            </div>
+          </label>
+
+          <div className="checkbook-field">
+            <span>{bn ? 'পেমেন্টের মাধ্যম' : 'Payment method'}</span>
+            <div className="checkbook-method-pills" role="radiogroup" aria-label={bn ? 'পেমেন্টের মাধ্যম' : 'Payment method'}>
+              {METHODS.map(method => {
+                const active = paymentMethod === method;
+                return (
+                  <button
+                    key={method}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`checkbook-method-pill method-${method.toLowerCase()}${active ? ' active' : ''}`}
+                    onClick={() => setPaymentMethod(method)}
+                  >
+                    {active && <Check size={12} />}
+                    <span>{method}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="checkbook-actions">
+            <button type="button" className="btn btn-quiet" onClick={close}>
+              {bn ? 'বাতিল' : 'Cancel'}
+            </button>
+            <button type="submit" className="btn btn-primary checkbook-save-btn">
+              <Check size={15} />
+              {bn ? (isSale ? 'বিক্রি সংরক্ষণ করুন' : 'খরচ সংরক্ষণ করুন') : (isSale ? 'Save sale' : 'Save expense')}
+            </button>
+          </div>
+        </div>
+
+        <aside className="checkbook-stub" aria-label={bn ? 'চেকবুক সারাংশ' : 'Checkbook ledger stub'}>
+          <div className="checkbook-stub-head">
+            <small>{bn ? (isSale ? 'সাময়িক রসিদ' : 'সাময়িক ব্যয়') : (isSale ? 'TENTATIVE RECEIPT' : 'TENTATIVE OUTLAY')}</small>
+            <strong>Avenor Ledger</strong>
+          </div>
+
+          <div className="checkbook-perforation" aria-hidden="true" />
+
+          <div className="checkbook-stub-rows">
+            <div>
+              <span>{bn ? 'বিবরণ' : 'ITEM'}</span>
+              <b>{desc.trim() || (isSale ? (bn ? 'নতুন বিক্রি' : 'New sale') : (bn ? 'নতুন খরচ' : 'New expense'))}</b>
+            </div>
+            <div>
+              <span>{isSale ? (bn ? 'ক্রেতা' : 'CUSTOMER') : (bn ? 'প্রাপক' : 'PAYEE')}</span>
+              <b>{person.trim() || 'Maya Boutique'}</b>
+            </div>
+            <div>
+              <span>{bn ? 'পেমেন্ট' : 'PAYMENT'}</span>
+              <b>{paymentMethod}</b>
+            </div>
+            <div>
+              <span>{bn ? 'তারিখ' : 'DATE'}</span>
+              <b>{todayLabel}</b>
+            </div>
+          </div>
+
+          <div className="checkbook-stub-total">
+            <small>{bn ? 'আনুমানিক মোট' : 'ESTIMATED TOTAL'}</small>
+            <span>{isSale ? 'মোট টাকা' : 'মোট খরচ'}</span>
+            <strong>{formattedTotal}</strong>
+          </div>
+
+          <div className="checkbook-stamp" aria-hidden="true">
+            <svg viewBox="0 0 180 68" className="checkbook-stamp-svg" fill="none">
+              <g transform="rotate(-7 90 34)">
+                <text
+                  x="90"
+                  y="24"
+                  textAnchor="middle"
+                  fill="currentColor"
+                  fontSize="16"
+                  fontStyle="italic"
+                  fontFamily="'Segoe Script', 'Brush Script MT', 'Caveat', cursive"
+                  letterSpacing="0.2"
+                >
+                  Check/Verified
+                </text>
+                {/* Handwritten flourish before Avenor */}
+                <path
+                  d="M46 46c-5-2-9 2-7 5 2 3 8 1 11-3 2-3 5-5 8-3 2 1 1 4-2 5"
+                  stroke="currentColor"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Handwritten Avenor signature */}
+                <text
+                  x="104"
+                  y="52"
+                  textAnchor="middle"
+                  fill="currentColor"
+                  fontSize="24"
+                  fontStyle="italic"
+                  fontFamily="'Segoe Script', 'Brush Script MT', 'Caveat', cursive"
+                  letterSpacing="0.3"
+                >
+                  Avenor
+                </text>
+              </g>
+            </svg>
+          </div>
+        </aside>
+      </form>
+    </div>
+  );
 }
+
 export default EntryModal;

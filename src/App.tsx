@@ -14,6 +14,28 @@ const LandingPage = lazy(() => import('./pages/LandingPage'));
 import { BDT, dues as initialDues, initialProducts, initialTransactions, type CustomerDue, type PaymentMethod, type Product, type Transaction } from './data/mockData';
 import { useMotionEffects } from './hooks/useMotionEffects';
 
+export type UserProfile = {
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  businessName: string;
+  businessType: string;
+  avatar: string;
+  signedIn: boolean;
+};
+
+const defaultUser: UserProfile = {
+  name: 'Maya Akter',
+  email: 'maya@avenorboutique.bd',
+  phone: '+880 1712-345678',
+  location: 'New Market, Dhaka',
+  businessName: 'Maya Boutique',
+  businessType: 'Boutique & Apparel',
+  avatar: '/assets/user-pfp.svg',
+  signedIn: true,
+};
+
 export default function App() {
   useMotionEffects();
   const [language,setLanguage] = useState<'bn'|'en'>(() => {
@@ -21,6 +43,15 @@ export default function App() {
     catch { return 'en'; }
   });
   useEffect(() => { try { window.localStorage.setItem('avenor-language',language); } catch { /* Storage can be disabled by browser privacy settings. */ } },[language]);
+  const [user, setUser] = useState<UserProfile>(() => {
+    try {
+      const saved = window.localStorage.getItem('avenor-user-profile');
+      return saved ? { ...defaultUser, ...JSON.parse(saved) } : defaultUser;
+    } catch { return defaultUser; }
+  });
+  useEffect(() => {
+    try { window.localStorage.setItem('avenor-user-profile', JSON.stringify(user)); } catch { /* ignore */ }
+  }, [user]);
   const [modal, setModal] = useState<'sale' | 'expense' | ''>('');
   const [toast, setToast] = useState('');
   const toastTimer = useRef<number | null>(null);
@@ -37,6 +68,24 @@ export default function App() {
     toastTimer.current=window.setTimeout(() => { setToast(''); toastTimer.current=null; },2600);
   };
   useEffect(()=>()=>{if(toastTimer.current!==null)window.clearTimeout(toastTimer.current);},[]);
+
+  const updateUser = (patch: Partial<UserProfile>) => {
+    setUser(current => ({ ...current, ...patch }));
+    notify(language === 'bn' ? 'প্রোফাইল হালনাগাদ হয়েছে।' : 'Profile updated.');
+  };
+  const signOut = () => {
+    setUser(current => ({ ...current, signedIn: false }));
+    notify(language === 'bn' ? 'সাইন আউট সম্পন্ন হয়েছে।' : 'Signed out.');
+  };
+  const signIn = (details?: { name?: string; email?: string }) => {
+    setUser(current => ({
+      ...current,
+      name: details?.name?.trim() || current.name || defaultUser.name,
+      email: details?.email?.trim() || current.email || defaultUser.email,
+      signedIn: true,
+    }));
+    notify(language === 'bn' ? 'স্বাগতম! সাইন ইন সম্পন্ন হয়েছে।' : 'Signed in successfully.');
+  };
   const recordDuePayment = (customerName:string,amount:number,paymentMethod:PaymentMethod='Cash') => {
     const customer=dues.find(due=>due.name===customerName);
     if(!customer||amount<=0||amount>customer.amount) return;
@@ -49,13 +98,13 @@ export default function App() {
   };
 
   if (location.pathname === '/') {
-    return <div className="public-shell"><div className="page-scroll-progress" aria-hidden="true"/><div className="route-transition" key={location.pathname}><Suspense fallback={<div className="grid min-h-[50vh] place-items-center text-sm text-[#738178]">Loading…</div>}><LandingPage /></Suspense></div></div>;
+    return <div className="public-shell"><div className="page-scroll-progress" aria-hidden="true"/><div className="route-transition" key={location.pathname}><Suspense fallback={<div className="grid min-h-[50vh] place-items-center text-sm text-[#738178]">Loading…</div>}><LandingPage user={user} onSignIn={signIn} onSignOut={signOut} language={language} /></Suspense></div>{toast && <div className="toast"><Check size={16} />{toast}</div>}</div>;
   }
 
   return <div className="app-shell" lang={language}>
     <div className="page-scroll-progress" aria-hidden="true"/>
     <main className="main-area">
-      <SiteNav workspace language={language} />
+      <SiteNav workspace language={language} user={user} onSignIn={signIn} onSignOut={signOut} />
       <div className="page-wrap">
         <div className="route-transition" key={location.pathname}>
         <Suspense fallback={<div className="grid min-h-[40vh] place-items-center text-sm text-[#738178]">Loading…</div>}><Routes location={location}>
@@ -66,13 +115,13 @@ export default function App() {
           <Route path="/credit" element={<CreditPage language={language} transactions={sales} items={items} dues={dues} />} />
           <Route path="/dues" element={<DuesPage dues={dues} notify={notify} recordPayment={recordDuePayment} />} />
           <Route path="/voice" element={<VoicePage language={language} transactions={sales} notify={notify} />} />
-          <Route path="/profile" element={<ProfilePage notify={notify} language={language} setLanguage={setLanguage} />} />
+          <Route path="/profile" element={<ProfilePage notify={notify} language={language} setLanguage={setLanguage} user={user} updateUser={updateUser} onSignIn={signIn} onSignOut={signOut} />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes></Suspense>
         </div>
       </div>
     </main>
-    {modal && <Suspense fallback={null}><EntryModal kind={modal} close={() => setModal('')} save={(title, amount, person, paymentMethod) => {
+    {modal && <Suspense fallback={null}><EntryModal kind={modal} language={language} close={() => setModal('')} save={(title, amount, person, paymentMethod) => {
       const createdAt = new Date();
       const dateKey = [createdAt.getFullYear(),String(createdAt.getMonth()+1).padStart(2,'0'),String(createdAt.getDate()).padStart(2,'0')].join('-');
       const date = new Intl.DateTimeFormat('en-BD',{dateStyle:'medium',timeStyle:'short'}).format(createdAt);

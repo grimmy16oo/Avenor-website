@@ -11,6 +11,7 @@ import {
   initialInvestorMessages,
   initialInvoiceApps,
   initialMarketplaceSmes,
+  initialMicroloans,
   initialPayables,
   initialPipelineDeals,
   initialProducts,
@@ -26,6 +27,7 @@ import {
   type InvoiceFinancingApp,
   type LoanInvestorPreferences,
   type MarketplaceSME,
+  type MicroloanApp,
   type PaymentMethod,
   type PipelineDeal,
   type PortfolioAccessLog,
@@ -124,16 +126,16 @@ const initialNotifications: AppNotification[] = [
 const initialFundingApps: FundingApplicationRecord[] = [
   {
     id: 'fapp-1',
-    opportunityTitle: 'Receivables & Invoice Liquidity',
-    provider: 'Delta Factoring BD',
-    amount: 12500,
+    opportunityTitle: 'Working Capital & Inventory Loan',
+    provider: 'BRAC Bank SME Desk',
+    amount: 125000,
     status: 'Under Review',
     updatedAt: 'Nov 29, 2026',
   },
   {
     id: 'fapp-2',
-    opportunityTitle: 'SME Working Capital Term Loan',
-    provider: 'Partner Commercial Banks',
+    opportunityTitle: 'SME Expansion & Equipment Fund',
+    provider: 'IDLC Growth Fund',
     amount: 350000,
     status: 'Preparing Docs',
     updatedAt: 'Dec 01, 2026',
@@ -268,6 +270,8 @@ type AvenorContextValue = {
   setInvestorMessages: Dispatch<SetStateAction<InvestorMessage[]>>;
   invoiceApps: InvoiceFinancingApp[];
   setInvoiceApps: Dispatch<SetStateAction<InvoiceFinancingApp[]>>;
+  microloans: MicroloanApp[];
+  setMicroloans: Dispatch<SetStateAction<MicroloanApp[]>>;
   fundingApps: FundingApplicationRecord[];
   setFundingApps: Dispatch<SetStateAction<FundingApplicationRecord[]>>;
   notifications: AppNotification[];
@@ -333,6 +337,10 @@ export function AvenorProvider({ children }: { children: ReactNode }) {
   const [invoiceApps, setInvoiceApps] = usePersistedState<InvoiceFinancingApp[]>(
     'avenor-invoice-apps',
     initialInvoiceApps,
+  );
+  const [microloans, setMicroloans] = usePersistedState<MicroloanApp[]>(
+    'avenor-microloans',
+    initialMicroloans,
   );
   const [fundingApps, setFundingApps] = usePersistedState<FundingApplicationRecord[]>(
     'avenor-funding-apps',
@@ -521,6 +529,8 @@ export function AvenorProvider({ children }: { children: ReactNode }) {
         setInvestorMessages,
         invoiceApps,
         setInvoiceApps,
+        microloans,
+        setMicroloans,
         fundingApps,
         setFundingApps,
         notifications,

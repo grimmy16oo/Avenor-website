@@ -144,14 +144,16 @@ export type InvoiceFinancingApp = {
   id: string;
   invoiceNo: string;
   buyerName: string;
+  buyerContact?: string;
   amount: number;
   dueDate: string;
   submittedAt: string;
-  status: 'Draft' | 'Under Review' | 'Offer Received' | 'Disbursed' | 'Settled';
+  status: 'Draft' | 'Under Review' | 'Offer Received' | 'Disbursed' | 'Settled' | 'Declined';
   buyerConfirmed: boolean;
   deliveryMatched: boolean;
   duplicateFlag: boolean;
   linkedDocId?: string;
+  uploadedFileName?: string;
   offer?: {
     partnerName: string;
     advanceRatePct: number;
@@ -1070,3 +1072,82 @@ export function computeCompatibilityMatch(params: {
 
   return { compatible: true, scorePct: Math.min(100, score), reasons };
 }
+
+/* ==========================================================================
+   Dedicated Microloans Module Data & Types
+   ========================================================================== */
+export type MicroloanApp = {
+  id: string;
+  loanRef: string;
+  businessName: string;
+  purpose: 'Inventory Restock' | 'Seasonal Peak' | 'Working Capital' | 'Equipment Purchase';
+  amount: number;
+  tenureMonths: number;
+  frequency: 'Weekly' | 'Monthly';
+  submittedAt: string;
+  status: 'Under Review' | 'Offer Received' | 'Active' | 'Completed' | 'Declined';
+  notes: string;
+  linkedDocId?: string;
+  offer?: {
+    lenderName: string;
+    ratePct: number;
+    tenureMonths: number;
+    frequency: 'Weekly' | 'Monthly';
+    installmentAmount: number;
+    totalPayable: number;
+    termsNote: string;
+  };
+  installmentsPaid: number;
+  totalInstallments: number;
+};
+
+export const initialMicroloans: MicroloanApp[] = [
+  {
+    id: 'ml-1',
+    loanRef: 'ML-2026-041',
+    businessName: 'Maya Boutique',
+    purpose: 'Seasonal Peak',
+    amount: 75000,
+    tenureMonths: 6,
+    frequency: 'Monthly',
+    submittedAt: 'Nov 25, 2026',
+    status: 'Active',
+    notes: 'Winter Panjabi & Cotton Saree restock ahead of December retail demand.',
+    linkedDocId: 'doc-1',
+    offer: {
+      lenderName: 'Grameen SME Micro-Credit Desk',
+      ratePct: 8.5,
+      tenureMonths: 6,
+      frequency: 'Monthly',
+      installmentAmount: 13563,
+      totalPayable: 81375,
+      termsNote: 'Zero collateral micro-working-capital facility with flexible digital repayment.',
+    },
+    installmentsPaid: 2,
+    totalInstallments: 6,
+  },
+  {
+    id: 'ml-2',
+    loanRef: 'ML-2026-049',
+    businessName: 'Maya Boutique',
+    purpose: 'Inventory Restock',
+    amount: 45000,
+    tenureMonths: 3,
+    frequency: 'Weekly',
+    submittedAt: 'Dec 01, 2026',
+    status: 'Offer Received',
+    notes: 'Short-cycle silk dupatta and accessory batch replenishment.',
+    linkedDocId: 'doc-2',
+    offer: {
+      lenderName: 'Padma SME Growth Fund',
+      ratePct: 7.0,
+      tenureMonths: 3,
+      frequency: 'Weekly',
+      installmentAmount: 4013,
+      totalPayable: 48150,
+      termsNote: '12 weekly installments backed by verified bKash merchant inflows.',
+    },
+    installmentsPaid: 0,
+    totalInstallments: 12,
+  },
+];

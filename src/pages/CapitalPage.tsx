@@ -1,20 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Activity,
   AlertTriangle,
   Bookmark,
-  Building2,
   Check,
   CheckCircle2,
   Crown,
-  FileCheck2,
   Handshake,
   Kanban,
   Landmark,
   Lock,
   MapPin,
-  MessageSquare,
   Plus,
   Search,
   Send,
@@ -88,6 +85,7 @@ export default function CapitalPage({
     activityEvents,
   } = useAvenor();
 
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramTab = searchParams.get('tab');
   const activeTab: 'marketplace' | 'pipeline' | 'activity' | 'invoice' =
@@ -105,7 +103,7 @@ export default function CapitalPage({
   useEffect(() => {
     const tabChanged = prevTabRef.current !== activeTab;
     prevTabRef.current = activeTab;
-    if (activeTab !== 'marketplace' || tabChanged) {
+    if (tabChanged) {
       window.requestAnimationFrame(() => {
         contentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
@@ -422,7 +420,7 @@ export default function CapitalPage({
                 <button
                   type="button"
                   className={activeTab === 'invoice' ? 'active' : ''}
-                  onClick={() => setSearchParams({ tab: 'invoice' }, { replace: true })}
+                  onClick={() => navigate('/invoice-financing')}
                 >
                   <Landmark size={14} /> Invoice Financing
                 </button>
@@ -432,8 +430,8 @@ export default function CapitalPage({
         }
       />
 
-      <div className="portfolio-stat-cards">
-        <article className="portfolio-stat-card">
+      <div className="portfolio-stat-cards invoice-stat-cards">
+        <article className="portfolio-stat-card invoice-stat-card invoice-stat-card--listings">
           <h2>{accountType === 'sme' ? 'Compatible Providers' : 'Compatible Listings'}</h2>
           <strong className="portfolio-stat-value">
             {accountType === 'sme'
@@ -444,43 +442,39 @@ export default function CapitalPage({
             <span>↗</span> {accountType === 'vc' ? 'Equity opportunities only' : accountType === 'loan_investor' ? 'Debt opportunities only' : 'Loan Investors & VCs separated'}
           </p>
           <div className="portfolio-stat-art">
-            <span className="portfolio-art-blob" />
-            <Building2 aria-hidden="true" />
+            <img className="portfolio-stat-mascot" src="/assets/capital-listings.jpg" alt="" loading="lazy" />
           </div>
         </article>
-        <article className="portfolio-stat-card">
+        <article className="portfolio-stat-card invoice-stat-card invoice-stat-card--inquiries">
           <h2>Active Inquiries & Requests</h2>
           <strong className="portfolio-stat-value">{requests.filter((r) => r.status === 'Pending').length}</strong>
           <p>
             <span>↗</span> {requests.length} total · free communication guaranteed
           </p>
           <div className="portfolio-stat-art">
-            <span className="portfolio-art-blob" />
-            <MessageSquare aria-hidden="true" />
+            <img className="portfolio-stat-mascot" src="/assets/capital-inquiries.jpg" alt="" loading="lazy" />
           </div>
         </article>
         {accountType !== 'vc' ? (
-          <article className="portfolio-stat-card">
+          <article className="portfolio-stat-card invoice-stat-card invoice-stat-card--pool">
             <h2>Invoice Financing Pool</h2>
             <strong className="portfolio-stat-value">{BDT(invoiceApps.reduce((s, a) => s + a.amount, 0))}</strong>
             <p>
               <span>↗</span> {invoiceApps.length} invoices · separate from term loans
             </p>
             <div className="portfolio-stat-art">
-              <span className="portfolio-art-blob" />
-              <FileCheck2 aria-hidden="true" />
+              <img className="portfolio-stat-mascot" src="/assets/invoice-pool.jpg" alt="" loading="lazy" />
             </div>
           </article>
         ) : (
-          <article className="portfolio-stat-card">
+          <article className="portfolio-stat-card invoice-stat-card invoice-stat-card--offers">
             <h2>Active Deal Pipeline</h2>
             <strong className="portfolio-stat-value">{rolePipelineDeals.length}</strong>
             <p>
               <span>↗</span> {shortlistedIds.length} shortlisted startups
             </p>
             <div className="portfolio-stat-art">
-              <span className="portfolio-art-blob" />
-              <Kanban aria-hidden="true" />
+              <img className="portfolio-stat-mascot" src="/assets/invoice-offers.jpg" alt="" loading="lazy" />
             </div>
           </article>
         )}

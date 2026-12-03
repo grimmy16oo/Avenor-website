@@ -6,9 +6,12 @@ import type { AccountType } from '../../data/mockData';
 
 const smeLinks = [
   ['/app', 'HOME'],
-  ['/ledger', 'TRANSACTIONS'],
+  ['/ledger', 'LEDGER'],
   ['/inventory', 'INVENTORY'],
-  ['/documents', 'DOCUMENT'],
+  ['/documents', 'DOCS'],
+  ['/invoice-financing', 'INVOICES'],
+  ['/microloans', 'MICROLOANS'],
+  ['/credit', 'CREDIT'],
   ['/capital', 'CAPITAL'],
 ] as const;
 
@@ -16,7 +19,8 @@ const loanLinks = [
   ['/app', 'OVERVIEW'],
   ['/capital', 'DISCOVER SMEs'],
   ['/capital?tab=pipeline', 'PIPELINE'],
-  ['/capital?tab=invoice', 'INVOICE FINANCING'],
+  ['/invoice-financing', 'INVOICES'],
+  ['/microloans', 'MICROLOANS'],
   ['/subscription', 'PLANS'],
 ] as const;
 
@@ -31,11 +35,13 @@ const bnLabels: Record<string, string> = {
   '/ledger': 'লেনদেন',
   '/inventory': 'ইনভেন্টরি',
   '/documents': 'ডকুমেন্ট',
-  '/capital': 'মূলধন ও ইনভয়েস',
+  '/capital': 'মূলধন',
+  '/invoice-financing': 'ইনভয়েস',
+  '/microloans': 'মাইক্রোলোন',
   '/dues': 'বকেয়া ও দেনা',
   '/portfolio': 'এসএমই পোর্টফোলিও',
   '/voice': 'ভয়েস এন্ট্রি',
-  '/credit': 'প্রস্তুতি ও আস্থা',
+  '/credit': 'ক্রেডিট ও আস্থা',
 };
 
 type SiteNavProps = {
@@ -78,7 +84,7 @@ export default function SiteNav({
     const search = location.search;
     if (nextType !== 'sme' && ['/ledger', '/inventory', '/documents', '/dues', '/profile', '/credit'].includes(path)) {
       navigate('/app');
-    } else if (nextType === 'vc' && path === '/capital' && search.includes('invoice')) {
+    } else if (nextType === 'vc' && (path === '/invoice-financing' || path === '/microloans' || (path === '/capital' && search.includes('invoice')))) {
       navigate('/capital');
     } else if (nextType === 'sme' && path === '/capital' && search.includes('pipeline')) {
       navigate('/capital');

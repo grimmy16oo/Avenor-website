@@ -13,6 +13,9 @@ const CapitalPage = lazy(() => import('./pages/CapitalPage'));
 const DocumentsPage = lazy(() => import('./pages/DocumentsPage'));
 const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
 const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage'));
+const InvoiceFinancingPage = lazy(() => import('./pages/InvoiceFinancingPage'));
+const MicroloansPage = lazy(() => import('./pages/MicroloansPage'));
+const CreditPage = lazy(() => import('./pages/CreditPage'));
 import { useMotionEffects } from './hooks/useMotionEffects';
 import { AvenorProvider, useAvenor, type UserProfile } from './context/AvenorStore';
 
@@ -180,7 +183,8 @@ function AppShell() {
                     />
                   }
                 />
-                <Route path="/credit" element={<Navigate to="/documents" replace />} />
+                <Route path="/credit" element={<CreditPage />} />
+                <Route path="/microloans" element={<MicroloansPage />} />
                 <Route
                   path="/dues"
                   element={
@@ -195,7 +199,7 @@ function AppShell() {
                 />
                 <Route path="/documents" element={<DocumentsPage language={language} documents={documents} setDocuments={setDocuments} onCreateTransactionFromDoc={(tx) => setSales((current) => [tx, ...current])} notify={notify} fundingApps={fundingApps} setFundingApps={setFundingApps} />} />
                 <Route path="/portfolio" element={<Navigate to="/profile?tab=portfolio" replace />} />
-                <Route path="/invoice-financing" element={<Navigate to="/capital?tab=invoice" replace />} />
+                <Route path="/invoice-financing" element={<InvoiceFinancingPage />} />
                 <Route
                   path="/capital"
                   element={

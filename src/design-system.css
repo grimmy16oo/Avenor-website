@@ -737,6 +737,100 @@ h1 *,h2 *,h3 *,h4 *,h5 *,h6 *,
     padding:4px 8px 4px 4px;
   }
 }
+
+/* More tactile interactions for invoice and microloan records. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell .invoice-financing-page .invoice-app-card,
+  .app-shell .microloans-page .invoice-app-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid rgba(51, 67, 54, .045) !important;
+    transition: transform 260ms cubic-bezier(.2, .8, .2, 1), box-shadow 260ms ease, border-color 260ms ease !important;
+  }
+  .app-shell .invoice-financing-page .invoice-app-card::before,
+  .app-shell .microloans-page .invoice-app-card::before {
+    position: absolute;
+    z-index: 0;
+    top: 16px;
+    bottom: 16px;
+    left: 0;
+    width: 4px;
+    border-radius: 0 5px 5px 0;
+    background: var(--invoice-card-accent, #718a73);
+    content: '';
+    opacity: 0;
+    transform: scaleY(.35);
+    transform-origin: center;
+    transition: transform 260ms cubic-bezier(.2, .8, .2, 1), opacity 180ms ease;
+  }
+  .app-shell .invoice-financing-page .invoice-app-card::after,
+  .app-shell .microloans-page .invoice-app-card::after {
+    position: absolute;
+    z-index: 0;
+    top: -110px;
+    right: -105px;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 70%);
+    content: '';
+    opacity: 0;
+    transform: scale(.72);
+    transition: transform 360ms cubic-bezier(.2, .8, .2, 1), opacity 240ms ease;
+    pointer-events: none;
+  }
+  .app-shell .invoice-financing-page .invoice-app-card > *,
+  .app-shell .microloans-page .invoice-app-card > * { position: relative; z-index: 1; }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(6n+2),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(6n+2) { --invoice-card-accent: #827caf; }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(6n+3),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(6n+3) { --invoice-card-accent: #a07d49; }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(6n+4),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(6n+4) { --invoice-card-accent: #64828c; }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(6n+5),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(6n+5) { --invoice-card-accent: #a67565; }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(6n+6),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(6n+6) { --invoice-card-accent: #7b8755; }
+  .app-shell .invoice-financing-page .invoice-app-details[open] > :not(summary) {
+    animation: invoice-details-arrive 320ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .app-shell .invoice-financing-page .invoice-app-details[open] > :nth-child(2) { animation-delay: 35ms; }
+  .app-shell .invoice-financing-page .invoice-app-details[open] > :nth-child(3) { animation-delay: 70ms; }
+  .app-shell .invoice-financing-page .invoice-app-details[open] > :nth-child(4) { animation-delay: 105ms; }
+  .app-shell .microloans-page .readiness-fill { transition: width 760ms cubic-bezier(.22, 1, .36, 1) !important; }
+}
+@keyframes invoice-details-arrive {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .app-shell .invoice-financing-page .invoice-app-card:hover,
+  .app-shell .microloans-page .invoice-app-card:hover {
+    transform: translateY(-5px) scale(1.008) !important;
+    border-color: rgba(61, 88, 66, .15) !important;
+    box-shadow: 0 16px 32px rgba(42, 55, 44, .12) !important;
+  }
+  .app-shell .invoice-financing-page .invoice-app-card:hover::before,
+  .app-shell .microloans-page .invoice-app-card:hover::before { opacity: 1; transform: scaleY(1); }
+  .app-shell .invoice-financing-page .invoice-app-card:hover::after,
+  .app-shell .microloans-page .invoice-app-card:hover::after { opacity: 1; transform: scale(1); }
+}
+@media (hover: none), (pointer: coarse) {
+  .app-shell .invoice-financing-page .invoice-app-card:active,
+  .app-shell .microloans-page .invoice-app-card:active { transform: scale(.985) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .invoice-financing-page .invoice-app-card,
+  .app-shell .microloans-page .invoice-app-card,
+  .app-shell .microloans-page .readiness-fill { transition: none !important; }
+  .app-shell .invoice-financing-page .invoice-app-details[open] > :not(summary) { animation: none !important; }
+  .app-shell .invoice-financing-page .invoice-app-card::before,
+  .app-shell .invoice-financing-page .invoice-app-card::after,
+  .app-shell .microloans-page .invoice-app-card::before,
+  .app-shell .microloans-page .invoice-app-card::after { display: none !important; }
+}
+
 @media(max-width:820px) {
   .landing-links {
     display:none!important;
@@ -1382,42 +1476,42 @@ html,body,#root,.app-shell,.main-area,.page-wrap,.public-shell,.landing-page { b
 .dashboard-voice-workspace { margin:34px 0 48px; scroll-margin-top:96px; }
 .dashboard-voice-workspace .embedded-voice-layout { grid-template-columns:minmax(0,1fr) minmax(0,1fr); margin:0; }
 .vault-page.embedded-readiness>.page-heading { display:none!important; }
-.vault-summary-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; align-items:start; padding:10px 0 24px; }
-.vault-summary-card { position:relative; display:flex; min-width:0; min-height:470px; flex-direction:column; overflow:hidden; padding:30px 30px 0; background:#fff!important; box-shadow:0 18px 38px rgba(38,44,35,.12)!important; }
-.vault-summary-card:nth-child(1) { z-index:1; margin-top:0; transform:rotate(-2deg); }
-.vault-summary-card:nth-child(2) { z-index:2; margin:46px -12px 0; transform:rotate(-.6deg); }
-.vault-summary-card:nth-child(3) { z-index:1; margin-top:90px; transform:rotate(1.4deg); }
-.vault-summary-index { color:#34392c; font:12px 'Roboto Mono',monospace!important; }
-.vault-summary-card h2 { margin:24px 0 18px; color:#303326; font:400 clamp(28px,3vw,48px)/1.02 'Instrument Serif',serif!important; letter-spacing:-.035em; }
-.vault-summary-value { color:#303326; font:400 clamp(62px,7vw,100px)/.95 'Instrument Serif',serif!important; letter-spacing:-.04em; }
+.vault-summary-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; align-items:start; padding:8px 0 16px; }
+.vault-summary-card { position:relative; display:flex; min-width:0; min-height:310px; flex-direction:column; overflow:hidden; padding:20px 22px 0; background:#fff!important; box-shadow:0 14px 30px rgba(38,44,35,.1)!important; }
+.vault-summary-card:nth-child(1) { z-index:1; margin-top:0; transform:rotate(-1.6deg); }
+.vault-summary-card:nth-child(2) { z-index:2; margin:22px -8px 0; transform:rotate(-.5deg); }
+.vault-summary-card:nth-child(3) { z-index:1; margin-top:44px; transform:rotate(1.2deg); }
+.vault-summary-index { color:#34392c; font:11px 'Roboto Mono',monospace!important; }
+.vault-summary-card h2 { margin:12px 0 10px; color:#303326; font:400 clamp(22px,2.2vw,32px)/1.04 'Instrument Serif',serif!important; letter-spacing:-.03em; }
+.vault-summary-value { color:#303326; font:400 clamp(42px,4.4vw,62px)/.95 'Instrument Serif',serif!important; letter-spacing:-.04em; }
 .vault-summary-value small { font:inherit; }
-.vault-summary-note { min-height:38px; margin:18px 0 22px; color:#414437; font:12px/1.4 'Roboto Mono',monospace!important; }
-.vault-summary-art { position:relative; display:grid; flex:1; min-height:170px; place-items:center; margin:0 -30px; color:#33372b; }
+.vault-summary-note { min-height:0; margin:10px 0 14px; color:#414437; font:11px/1.4 'Roboto Mono',monospace!important; }
+.vault-summary-art { position:relative; display:grid; flex:1; min-height:116px; place-items:center; margin:0 -22px; color:#33372b; }
 .vault-summary-sand .vault-summary-art { background:#eee6d9; }
 .vault-summary-sage .vault-summary-art { background:#e2ece4; }
 .vault-summary-blue .vault-summary-art { background:#e5eaec; }
-.vault-summary-art>svg { width:100px; height:100px; stroke-width:.8; }
-.vault-summary-sand .vault-summary-art>svg { position:absolute; top:28px; left:calc(50% - 68px); opacity:.12; }
-.folder-back,.folder-front { position:absolute; width:135px; height:78px; border:1px solid #33372b; border-radius:8px 8px 2px 2px; transform:skewY(-2deg); }
-.folder-back { top:53px; left:calc(50% - 62px); }
-.folder-front { top:76px; left:calc(50% - 68px); width:142px; height:70px; background:#eee6d9; }
-.folder-seal { position:absolute; top:105px; left:calc(50% + 45px); display:grid; width:44px; height:44px; place-items:center; border:1px solid #33372b; border-radius:50%; background:#eee6d9; }
-.folder-seal svg { width:25px; height:25px; stroke-width:1; }
-.vault-summary-sage .vault-summary-art>svg { width:76px; height:94px; }
-.extract-arrow { position:absolute; top:44%; left:50%; width:24%; border-top:1px solid #33372b; color:#33372b; text-align:right; font-size:23px; line-height:0; }
-.extract-grid { display:grid; position:absolute; left:66%; top:34%; grid-template-columns:repeat(3,18px); gap:9px; }
-.extract-grid i { width:18px; height:18px; border:1px solid #33372b; }
-.shield-outline { display:grid; width:142px; height:166px; place-items:center; border:1px solid #33372b; clip-path:polygon(50% 0,94% 20%,88% 67%,50% 100%,12% 67%,6% 20%); }
-.shield-outline::before { position:absolute; content:''; width:112px; height:135px; border:1px solid #33372b; clip-path:polygon(50% 0,94% 20%,88% 67%,50% 100%,12% 67%,6% 20%); }
-.shield-outline svg { width:45px; height:45px; stroke-width:1; }
+.vault-summary-art>svg { width:68px; height:68px; stroke-width:.85; }
+.vault-summary-sand .vault-summary-art>svg { position:absolute; top:14px; left:calc(50% - 48px); opacity:.12; }
+.folder-back,.folder-front { position:absolute; width:108px; height:60px; border:1px solid #33372b; border-radius:8px 8px 2px 2px; transform:skewY(-2deg); }
+.folder-back { top:24px; left:calc(50% - 50px); }
+.folder-front { top:42px; left:calc(50% - 54px); width:114px; height:54px; background:#eee6d9; }
+.folder-seal { position:absolute; top:64px; left:calc(50% + 36px); display:grid; width:36px; height:36px; place-items:center; border:1px solid #33372b; border-radius:50%; background:#eee6d9; }
+.folder-seal svg { width:20px; height:20px; stroke-width:1; }
+.vault-summary-sage .vault-summary-art>svg { width:58px; height:72px; }
+.extract-arrow { position:absolute; top:46%; left:50%; width:22%; border-top:1px solid #33372b; color:#33372b; text-align:right; font-size:19px; line-height:0; }
+.extract-grid { display:grid; position:absolute; left:66%; top:34%; grid-template-columns:repeat(3,14px); gap:7px; }
+.extract-grid i { width:14px; height:14px; border:1px solid #33372b; }
+.shield-outline { display:grid; width:96px; height:110px; place-items:center; border:1px solid #33372b; clip-path:polygon(50% 0,94% 20%,88% 67%,50% 100%,12% 67%,6% 20%); }
+.shield-outline::before { position:absolute; content:''; width:76px; height:90px; border:1px solid #33372b; clip-path:polygon(50% 0,94% 20%,88% 67%,50% 100%,12% 67%,6% 20%); }
+.shield-outline svg { width:34px; height:34px; stroke-width:1; }
 @media(max-width:850px) {
-  .vault-summary-card { min-height:400px; padding:24px 20px 0; }
-  .vault-summary-art { margin-inline:-20px; }
+  .vault-summary-card { min-height:280px; padding:18px 18px 0; }
+  .vault-summary-art { margin-inline:-18px; }
 }
 @media(max-width:650px) {
   .vault-summary-cards { grid-template-columns:1fr; gap:14px; padding-inline:8px; }
-  .vault-summary-card,.vault-summary-card:nth-child(n) { min-height:340px; margin:0; transform:none; }
-  .vault-summary-art { min-height:120px; }
+  .vault-summary-card,.vault-summary-card:nth-child(n) { min-height:235px; margin:0; transform:none; }
+  .vault-summary-art { min-height:100px; }
 }
 @media(max-width:760px) {
   .dashboard-voice-workspace .embedded-voice-layout { grid-template-columns:1fr; }
@@ -3773,26 +3867,28 @@ html,body,#root,.app-shell,.main-area,.page-wrap,.public-shell,.landing-page { b
 .notif-item p { margin:0!important; color:#5f695f!important; font:12px/1.65 'Roboto Mono',monospace!important; }
 @keyframes notif-drawer-enter { from { opacity:0; transform:translateX(18px); } to { opacity:1; transform:translateX(0); } }
 @media(max-width:520px) { .notif-drawer { width:100%!important; border-radius:0!important; padding:22px 18px!important; } }
-.portfolio-stat-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(18px,2.2vw,30px); align-items:stretch; margin:10px 0 clamp(48px,5vw,64px); }
-.portfolio-stat-card { position:relative; display:flex; min-width:0; min-height:430px; flex-direction:column; overflow:hidden; padding:clamp(24px,3vw,42px); border:1px solid #30332b!important; border-radius:30px!important; background:#FDFDFB!important; box-shadow:4px 5px 0 #30332b!important; }
-.portfolio-stat-card h2 { margin:0 0 34px; color:#24271f; font:400 clamp(24px,2.5vw,36px)/1.1 'Instrument Serif',serif!important; }
-.portfolio-stat-value { color:#171914; font:400 clamp(24px,2.4vw,36px)/1.08 'Roboto Mono',monospace!important; font-variant-numeric:tabular-nums; letter-spacing:-.03em; white-space:nowrap; }
+.portfolio-stat-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2vw,26px); align-items:stretch; margin:8px 0 clamp(32px,3.8vw,44px); }
+.portfolio-stat-card { position:relative; display:flex; min-width:0; min-height:295px; flex-direction:column; overflow:hidden; padding:clamp(20px,2.4vw,30px); border:0!important; border-radius:26px!important; background:#FDFDFB!important; box-shadow:0 4px 20px rgba(28,38,32,.04)!important; }
+.portfolio-stat-card:nth-child(2) { background:#F8F6EF!important; }
+.portfolio-stat-card:nth-child(3) { background:#F4F7F6!important; }
+.portfolio-stat-card h2 { margin:0 0 18px; color:#24271f; font:400 clamp(22px,2.2vw,32px)/1.1 'Instrument Serif',serif!important; }
+.portfolio-stat-value { color:#171914; font:400 clamp(20px,1.8vw,26px)/1.08 'Roboto Mono',monospace!important; font-variant-numeric:tabular-nums; letter-spacing:-.03em; white-space:nowrap; }
 .portfolio-stat-value small { font:inherit; }
-.portfolio-stat-card p { display:flex; align-items:flex-start; gap:8px; max-width:34ch; min-height:48px; margin:24px 0 18px; color:#282b24; font:11px/1.55 'Roboto Mono',monospace!important; }
-.portfolio-stat-card p span { flex:none; font-size:16px; line-height:1; }
-.portfolio-stat-art { position:relative; display:grid; flex:1; min-height:145px; place-items:center; margin-top:auto; }
-.portfolio-art-blob { position:absolute; width:150px; height:140px; border-radius:54% 46% 60% 40%; background:#EEE5D7; transform:rotate(-23deg); }
+.portfolio-stat-card p { display:flex; align-items:flex-start; gap:8px; max-width:34ch; min-height:0; margin:12px 0 10px; color:#282b24; font:11px/1.5 'Roboto Mono',monospace!important; }
+.portfolio-stat-card p span { flex:none; font-size:15px; line-height:1; }
+.portfolio-stat-art { position:relative; display:grid; flex:1; min-height:108px; place-items:center; margin-top:auto; }
+.portfolio-art-blob { position:absolute; width:112px; height:104px; border-radius:54% 46% 60% 40%; background:#EEE5D7; transform:rotate(-23deg); }
 .portfolio-stat-card:nth-child(2) .portfolio-art-blob { background:#E2ECE4; }
 .portfolio-stat-card:nth-child(3) .portfolio-art-blob { background:#E5EAEC; }
-.portfolio-stat-art svg { position:relative; z-index:1; width:90px; height:90px; color:#56564e; stroke-width:1.35; }
+.portfolio-stat-art svg { position:relative; z-index:1; width:68px; height:68px; color:#56564e; stroke-width:1.35; }
 @media(max-width:850px) {
-  .portfolio-stat-card { min-height:380px; padding:24px; border-radius:24px!important; }
-  .portfolio-stat-card h2 { margin-bottom:26px; }
-  .portfolio-stat-art { min-height:125px; }
+  .portfolio-stat-card { min-height:270px; padding:20px; border-radius:22px!important; }
+  .portfolio-stat-card h2 { margin-bottom:14px; }
+  .portfolio-stat-art { min-height:96px; }
 }
 @media(max-width:650px) {
-  .portfolio-stat-cards { grid-template-columns:1fr; gap:18px; padding-inline:4px; }
-  .portfolio-stat-card { min-height:350px; }
+  .portfolio-stat-cards { grid-template-columns:1fr; gap:14px; padding-inline:4px; }
+  .portfolio-stat-card { min-height:230px; }
 }
 .portfolio-page .portfolio-grid { grid-template-columns:minmax(0,1.45fr) minmax(320px,.85fr); gap:clamp(22px,3vw,38px); align-items:start; }
 .portfolio-page .portfolio-canvas { gap:22px; padding:clamp(24px,3vw,38px)!important; border:0!important; border-radius:22px!important; background:#FDFDFB!important; box-shadow:none!important; }
@@ -3839,7 +3935,7 @@ html,body,#root,.app-shell,.main-area,.page-wrap,.public-shell,.landing-page { b
 .capital-role-switch button { border:0; border-radius:999px; padding:8px 12px; background:transparent; color:#56645a; font:inherit; cursor:pointer; }
 .capital-role-switch button.active { background:#35483b; color:#fff; }
 .capital-empty-state { display:grid; gap:6px; padding:20px; border-radius:14px; background:#f2f3ee; color:#66736a; }
-.capital-empty-state strong { color:#39473c; font:400 20px/1.15 'Instrument Serif',serif; }
+.capital-empty-state strong { color:#39473c; font:400 20px/1.15 'Instrument Serif',serif!important; }
 .capital-empty-state span { font:11px/1.5 'Roboto Mono',monospace; }
 .portfolio-link-notice { margin:0 0 20px; padding:14px 18px; border-radius:12px; background:#f6e9e5; color:#854a3e; font:12px/1.5 'Roboto Mono',monospace; }
 @media (max-width:760px) {
@@ -3920,7 +4016,7 @@ html,body,#root,.app-shell,.main-area,.page-wrap,.public-shell,.landing-page { b
   .app-shell .vault-page:not(.embedded-readiness) .pipeline-step strong { font-size:12px!important; }
   .app-shell .vault-page:not(.embedded-readiness) .pipeline-step small { font-size:13px!important; }
   .app-shell .vault-page:not(.embedded-readiness) .vault-summary-card,
-  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-card:nth-child(n) { min-height:300px; }
+  .app-shell .vault-page:not(.embedded-readiness) .vault-summary-card:nth-child(n) { min-height:235px; }
   .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card,
   .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(n) { padding:17px!important; }
 }
@@ -4106,15 +4202,15 @@ body .app-shell .nav-role-pill button,.app-shell .workspace-nav-link { font-size
   .app-shell .portfolio-stat-card {
     min-height:300px!important;
     padding:22px!important;
-    border:1px solid #dce4dc!important;
+    border:0!important;
     border-radius:22px!important;
     background:#FDFDFB!important;
-    box-shadow:0 8px 22px rgba(28,38,32,.07)!important;
+    box-shadow:0 4px 20px rgba(28,38,32,.04)!important;
   }
   .app-shell .portfolio-stat-card:nth-child(2) { background:#F8F6EF!important; }
   .app-shell .portfolio-stat-card:nth-child(3) { background:#F4F7F6!important; }
   .app-shell .portfolio-stat-card h2 { margin-bottom:16px!important; font-size:27px!important; }
-  .app-shell .portfolio-stat-value { font-size:48px!important; }
+  .app-shell .portfolio-stat-value { font-size:24px!important; }
   .app-shell .portfolio-stat-card p { min-height:0!important; margin:12px 0!important; font-size:10px!important; }
   .app-shell .portfolio-stat-art { min-height:88px!important; }
   .app-shell .portfolio-art-blob { width:104px!important; height:92px!important; }
@@ -4841,7 +4937,7 @@ body .landing-page .story-step>b { font-size:18px!important; }
     font-size: 24px !important;
   }
   .portfolio-stat-value {
-    font-size: clamp(24px, 7vw, 32px) !important;
+    font-size: clamp(20px, 5.5vw, 25px) !important;
   }
   .portfolio-stat-card p {
     min-height: 0 !important;
@@ -4880,6 +4976,64 @@ body .landing-page .story-step>b { font-size:18px!important; }
   .sme-metrics-strip {
     grid-template-columns: 1fr 1fr !important;
   }
+}
+
+/* Invoice summary cards follow the overlapping paper-card composition. */
+.app-shell .invoice-stat-cards {
+  position: relative;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 0;
+  padding: 22px clamp(10px, 3vw, 42px) 30px;
+  isolation: isolate;
+}
+.app-shell .invoice-stat-card {
+  min-height: clamp(350px, 34vw, 470px);
+  padding: clamp(22px, 2.7vw, 38px);
+  border: 1px solid rgba(54, 57, 46, .06) !important;
+  border-radius: 34px !important;
+  box-shadow: 0 14px 26px rgba(47, 43, 32, .12) !important;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.app-shell .invoice-stat-card--pool {
+  z-index: 1;
+  transform: rotate(-6deg) translate(10px, 12px);
+  background: #faf7ed !important;
+}
+.app-shell .invoice-stat-card--verified {
+  z-index: 3;
+  min-height: clamp(380px, 37vw, 500px);
+  transform: translateY(-12px);
+  background: #dfe8df !important;
+}
+.app-shell .invoice-stat-card--offers {
+  z-index: 2;
+  transform: rotate(6deg) translate(-10px, 12px);
+  background: #f3f5f4 !important;
+}
+.app-shell .invoice-stat-card h2 { margin-bottom: 20px !important; }
+.app-shell .invoice-stat-card .portfolio-stat-value { font-size: clamp(30px, 3vw, 42px) !important; }
+.app-shell .invoice-stat-card p { max-width: 30ch; font-size: clamp(10px, .9vw, 12px) !important; }
+.app-shell .invoice-stat-card .portfolio-stat-art { min-height: 155px; }
+.app-shell .portfolio-stat-mascot {
+  width: min(230px, 112%);
+  max-height: 235px;
+  transform: scale(1.22);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-shell .invoice-stat-card:hover { box-shadow: 0 20px 34px rgba(47, 43, 32, .18) !important; }
+  .app-shell .invoice-stat-card--pool:hover { transform: rotate(-5deg) translate(10px, 4px); }
+  .app-shell .invoice-stat-card--verified:hover { transform: translateY(-16px); }
+  .app-shell .invoice-stat-card--offers:hover { transform: rotate(5deg) translate(-10px, 4px); }
+}
+@media (max-width: 760px) {
+  .app-shell .invoice-stat-cards { grid-template-columns: 1fr; gap: 14px; padding: 8px 6px 22px; }
+  .app-shell .invoice-stat-card,
+  .app-shell .invoice-stat-card--verified { min-height: 310px; transform: none; }
+  .app-shell .invoice-stat-card .portfolio-stat-art { min-height: 120px; }
+  .app-shell .portfolio-stat-mascot { width: min(190px, 85%); max-height: 150px; transform: scale(1.2); }
 }
 
 /* ==========================================================================
@@ -4995,4 +5149,1216 @@ body .landing-page .story-step>b { font-size:18px!important; }
     flex: none !important;
     padding-top: 2px;
   }
+}
+
+/* ==========================================================================
+   Invoice Financing 7-Step Lifecycle Tracker & Info Notes
+   ========================================================================== */
+.inv-lifecycle-track {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.68);
+}
+.inv-life-step {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
+}
+.inv-life-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 9.5px;
+  font-weight: 600;
+  background: #e6eae2;
+  color: #5d6a62;
+}
+.inv-life-step.done .inv-life-dot {
+  background: #2E5A40;
+  color: #FCFDFB;
+}
+.inv-life-step small {
+  font-size: 9px;
+  line-height: 1.2;
+  color: #6c7770;
+}
+.inv-life-step.done small {
+  color: #1C2620;
+  font-weight: 600;
+}
+.inv-info-notes {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+.inv-info-notes > div {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #F4F5F0;
+  display: grid;
+  gap: 4px;
+}
+.inv-info-notes strong {
+  font-family: 'Instrument Serif', serif !important;
+  font-size: 18px;
+  font-weight: 400;
+  color: #1C2620;
+}
+.inv-info-notes small {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #5B6860;
+}
+
+@media (max-width: 760px) {
+  .inv-lifecycle-track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .inv-lifecycle-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Keep compact workspace nav pills on one crisp row across desktop widths */
+@media (min-width: 821px) {
+  .app-shell .landing-links {
+    gap: 4px !important;
+    flex-wrap: nowrap;
+  }
+  .app-shell .landing-links a {
+    padding: 6px 10px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap;
+  }
+}
+@media (min-width: 821px) and (max-width: 1180px) {
+  .app-shell .landing-links a {
+    padding: 5px 8px !important;
+    font-size: 9.5px !important;
+  }
+}
+
+/* ==========================================================================
+   Prevent Nav Links From Overlapping Brand Logo or Right Role/Profile Controls
+   ========================================================================== */
+.app-shell .landing-nav-wrap {
+  position: relative !important;
+  top: auto !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.app-shell .landing-nav {
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  gap: clamp(12px, 1.8vw, 24px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.app-shell .landing-brand,
+.app-shell .nav-corner-actions {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+}
+@media (min-width: 1021px) {
+  .app-shell .landing-links {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    padding: 2px 4px !important;
+  }
+  .app-shell .landing-links::-webkit-scrollbar {
+    display: none;
+  }
+  .app-shell .landing-links a {
+    flex: 0 0 auto;
+    padding: 6px 10px !important;
+    font-size: 10.5px !important;
+    white-space: nowrap;
+  }
+  .app-shell .landing-links a:first-child {
+    margin-left: auto;
+  }
+  .app-shell .landing-links a:last-child {
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 1020px) {
+  .app-shell .landing-nav {
+    grid-template-columns: 1fr auto !important;
+    gap: 10px !important;
+  }
+  .app-shell .landing-links {
+    display: none !important;
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    right: 14px !important;
+    width: min(240px, calc(100vw - 28px)) !important;
+    padding: 12px !important;
+    border-radius: 14px !important;
+    background: #FCFDFB !important;
+    box-shadow: 0 12px 30px rgba(28, 38, 32, 0.14) !important;
+    z-index: 200 !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+  }
+  .app-shell .landing-links.open {
+    display: flex !important;
+  }
+  .app-shell .landing-links a {
+    width: 100% !important;
+    text-align: left !important;
+    padding: 10px 12px !important;
+    border-radius: 10px !important;
+    font-size: 11px !important;
+  }
+  .app-shell .landing-menu-toggle {
+    display: grid !important;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #55766531;
+    border-radius: 50%;
+    background: #eff3ed;
+    color: #254438;
+  }
+}
+
+/* Illustrated mascot cards on Invoice Financing */
+.app-shell .invoice-stat-card--pool {
+  background: #FAF6EE !important;
+}
+.app-shell .invoice-stat-card--verified {
+  background: #DDE7DF !important;
+}
+.app-shell .invoice-stat-card--offers {
+  background: #F2F4F3 !important;
+}
+.app-shell .invoice-stat-card h2,
+.app-shell .invoice-stat-card .portfolio-stat-value,
+.app-shell .invoice-stat-card p {
+  position: relative;
+  z-index: 2;
+}
+.app-shell .invoice-stat-card .portfolio-stat-art {
+  min-height: 148px;
+  align-items: end;
+  justify-items: center;
+  margin-top: auto;
+  overflow: visible;
+}
+.app-shell .portfolio-stat-mascot {
+  display: block;
+  width: min(204px, 92%);
+  height: auto;
+  max-height: 168px;
+  object-fit: contain;
+  transform: scale(1.26);
+  transform-origin: center 72%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-mask-image: radial-gradient(ellipse 46% 46% at 50% 54%, #000 54%, transparent 80%);
+  mask-image: radial-gradient(ellipse 46% 46% at 50% 54%, #000 54%, transparent 80%);
+}
+@media (max-width: 650px) {
+  .app-shell .invoice-stat-card .portfolio-stat-art {
+    min-height: 126px !important;
+  }
+  .app-shell .portfolio-stat-mascot {
+    width: min(172px, 84%);
+    max-height: 146px;
+    transform: scale(1.22);
+    transform-origin: center 70%;
+  }
+}
+
+/* Invoice applications use quiet, color-washed note cards for a cleaner scan. */
+.invoice-financing-page .invoice-app-list { gap: 14px; }
+.invoice-financing-page .vault-search {
+  background: #fff !important;
+  border: 1px solid rgba(40, 52, 44, .09) !important;
+  box-shadow: 0 2px 8px rgba(43, 52, 45, .035);
+}
+.invoice-financing-page .invoice-app-card {
+  display: grid;
+  gap: 16px;
+  padding: 20px 22px !important;
+  border: 1px solid rgba(40, 52, 44, .045) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 3px 12px rgba(43, 52, 45, .035) !important;
+  transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.invoice-financing-page .invoice-app-card:nth-of-type(5n+1) { background: #EAEFE6 !important; }
+.invoice-financing-page .invoice-app-card:nth-of-type(5n+2) { background: #EEECFA !important; }
+.invoice-financing-page .invoice-app-card:nth-of-type(5n+3) { background: #F7EEDC !important; }
+.invoice-financing-page .invoice-app-card:nth-of-type(5n+4) { background: #E8EFF1 !important; }
+.invoice-financing-page .invoice-app-card:nth-of-type(5n+5) { background: #F3E9E5 !important; }
+.invoice-financing-page .invoice-app-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(43, 52, 45, .075) !important;
+}
+.invoice-financing-page .invoice-app-top {
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(48, 56, 46, .11);
+}
+.invoice-financing-page .invoice-app-identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+}
+.invoice-financing-page .invoice-app-identity>div { min-width: 0; }
+.invoice-financing-page .invoice-app-top>div:first-child strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font: 400 24px/1.12 'Instrument Serif', serif !important;
+  color: #29372e !important;
+}
+.invoice-financing-page .invoice-app-top small {
+  margin-top: 6px;
+  font: 10px/1.55 'Roboto Mono', monospace !important;
+}
+.invoice-financing-page .invoice-amount-col { gap: 6px; }
+.invoice-financing-page .invoice-amount-col strong { font: 500 15px/1.2 'Roboto Mono', monospace !important; }
+.invoice-financing-page .invoice-amount-col .pill-soft {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .68);
+  font-size: 10px;
+}
+.invoice-financing-page .invoice-app-details { display: grid; gap: 13px; }
+.invoice-financing-page .invoice-app-details[open] {
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid rgba(48, 56, 46, .055);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .34);
+}
+.invoice-financing-page .invoice-app-details summary {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .62);
+  color: #56645a;
+  cursor: pointer;
+  font: 10px/1.35 'Roboto Mono', monospace;
+  list-style: none;
+}
+.invoice-financing-page .invoice-app-details summary::-webkit-details-marker { display: none; }
+.invoice-financing-page .invoice-app-details summary::after { content: '+'; color: #748078; font-size: 15px; line-height: .8; }
+.invoice-financing-page .invoice-app-details[open] summary::after { content: '-'; }
+.invoice-financing-page .inv-lifecycle-track {
+  padding: 10px 12px;
+  border: 1px solid rgba(43, 52, 45, .035);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .6);
+}
+.invoice-financing-page .invoice-checks-row { gap: 7px; }
+.invoice-financing-page .invoice-checks-row .check-pill {
+  padding: 7px 10px;
+  border: 1px solid rgba(56, 66, 57, .045);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .62);
+  font: 9px/1.35 'Roboto Mono', monospace !important;
+}
+.invoice-financing-page .invoice-checks-row .check-pill.ok { color: #41664d; }
+.invoice-financing-page .invoice-checks-row .check-pill.warn { color: #8b6540; }
+.invoice-financing-page .offer-box {
+  border: 1px solid rgba(61, 85, 66, .08);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .58) !important;
+}
+.invoice-financing-page .invoice-app-actions {
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(48, 56, 46, .1);
+}
+.invoice-financing-page .invoice-app-details[open] .invoice-app-actions { margin-top: 0; }
+.invoice-financing-page .invoice-app-details[open] .offer-box { margin: 0; }
+
+/* Let the invoice workspace breathe; give the quick action its own muted surface. */
+.invoice-financing-page .capital-main-panel {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.invoice-financing-page .capital-side-card {
+  gap: 21px;
+  padding: 22px !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: #F0EEE5 !important;
+  box-shadow: none !important;
+}
+.invoice-financing-page .capital-side-card h3 {
+  margin: 0;
+  color: #29372e;
+  font: 400 25px/1.12 'Instrument Serif', serif !important;
+}
+.invoice-financing-page .capital-side-card .muted-sub {
+  margin: 0;
+  color: #687268;
+  font: 11px/1.6 'Roboto Mono', monospace !important;
+}
+.invoice-financing-page .capital-side-card .quick-due-picks {
+  display: grid;
+  gap: 10px;
+}
+.invoice-financing-page .capital-side-card .quick-due-picks .btn {
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, .72) !important;
+  color: #526257 !important;
+}
+.invoice-financing-page .capital-side-card>.btn-primary {
+  justify-content: center;
+  min-height: 42px;
+  border-radius: 999px;
+}
+.invoice-financing-page .inv-info-notes { gap: 12px; margin-top: 2px; }
+.invoice-financing-page .inv-info-notes>div {
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .68);
+}
+.invoice-financing-page .inv-info-notes>div:nth-child(2) { background: #E4EBE5; }
+.invoice-financing-page .inv-info-notes strong { font-size: 17px; }
+.invoice-financing-page .inv-info-notes small { font-size: 10px; }
+
+/* Microloans: open up the work area and give the explanatory card its own identity. */
+.microloans-page .capital-main-panel {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.microloans-page .microloan-difference-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 18px;
+  padding: 22px !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg, #E4ECE5 0%, #ECEBF6 100%) !important;
+  box-shadow: none !important;
+}
+.microloans-page .microloan-difference-card::after {
+  position: absolute;
+  z-index: -1;
+  top: -62px;
+  right: -54px;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .34);
+  content: '';
+}
+.microloans-page .microloan-difference-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.microloans-page .microloan-difference-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  place-items: center;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .74);
+  color: #55715c;
+}
+.microloans-page .microloan-difference-head small {
+  display: block;
+  margin-bottom: 4px;
+  color: #707b71;
+  font: 9px/1.35 'Roboto Mono', monospace;
+  letter-spacing: .06em;
+}
+.microloans-page .microloan-difference-head h3 {
+  margin: 0;
+  color: #29372e;
+  font: 400 25px/1.12 'Instrument Serif', serif !important;
+}
+.microloans-page .microloan-difference-notes { display: grid; gap: 10px; }
+.microloans-page .microloan-difference-note {
+  display: grid;
+  gap: 6px;
+  padding: 15px 16px;
+  border-radius: 17px;
+  background: rgba(250, 242, 224, .88);
+}
+.microloans-page .microloan-difference-note:nth-child(2) { background: rgba(226, 233, 241, .9); }
+.microloans-page .microloan-difference-note>span {
+  color: #777d70;
+  font: 9px/1.35 'Roboto Mono', monospace;
+  letter-spacing: .045em;
+}
+.microloans-page .microloan-difference-note strong {
+  color: #344037;
+  font: 400 22px/1.15 'Instrument Serif', serif !important;
+}
+.microloans-page .microloan-difference-note small {
+  color: #667066;
+  font: 10px/1.55 'Roboto Mono', monospace;
+}
+.microloans-page .microloan-difference-card>.btn {
+  justify-content: center;
+  min-height: 40px;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: #345b44 !important;
+  color: #fffdf7 !important;
+}
+@media (max-width: 650px) {
+  .microloans-page .microloan-difference-card { padding: 18px !important; }
+  .microloans-page .microloan-difference-head h3 { font-size: 23px !important; }
+}
+@media (max-width: 650px) {
+  .invoice-financing-page .invoice-app-card { gap: 13px; padding: 16px !important; }
+  .invoice-financing-page .invoice-app-top { align-items: flex-start; flex-direction: column !important; }
+  .invoice-financing-page .invoice-amount-col { display: flex; width: 100%; align-items: center; justify-content: space-between; text-align: left; }
+  .invoice-financing-page .invoice-app-top>div:first-child strong { font-size: 22px !important; }
+}
+
+/* Harmonize Documents page bottom panels & cards with the crisp squared paper theme */
+.app-shell .vault-page:not(.embedded-readiness) .pipeline-panel,
+.app-shell .vault-page:not(.embedded-readiness) .vault-repo-panel,
+.app-shell .vault-page:not(.embedded-readiness) .readiness-assistant-panel {
+  border-radius: 2px !important;
+  background: #fff !important;
+  box-shadow: 0 12px 28px rgba(38, 44, 35, 0.08) !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card,
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(n),
+.app-shell .vault-page:not(.embedded-readiness) .pipeline-step,
+.app-shell .vault-page:not(.embedded-readiness) .assistant-item {
+  border-radius: 2px !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(4n+1) {
+  background: #E8F0EA !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(4n+2) {
+  background: #F4EFE3 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(4n+3) {
+  background: #F5ECE9 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(4n+4) {
+  background: #EAEFF3 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card .vault-doc-icon,
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card .tag-chip.muted {
+  background: rgba(255, 255, 255, 0.72) !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker {
+  margin-top: 24px !important;
+  padding-top: 20px !important;
+  border-top: 1px solid rgba(40, 68, 52, 0.12) !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker-head {
+  align-items: center !important;
+  margin-bottom: 14px !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker-head h3 {
+  font-size: 24px !important;
+  color: #1C2620 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker-head .btn {
+  border-radius: 2px !important;
+  border: 0 !important;
+  background: #2E5A40 !important;
+  color: #FCFDFB !important;
+  box-shadow: none !important;
+  font-size: 11px !important;
+  padding: 7px 12px !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker-head .btn:hover {
+  background: #234732 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker .share-links-list {
+  display: grid;
+  gap: 10px;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker .share-link-item {
+  border: 0 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  padding: 15px 17px !important;
+  display: grid;
+  gap: 6px;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker .share-link-item:nth-child(4n+1) {
+  background: #E8F0EA !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker .share-link-item:nth-child(4n+2) {
+  background: #F4EFE3 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker .share-link-item:nth-child(4n+3) {
+  background: #EAEFF3 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker .share-link-item:nth-child(4n+4) {
+  background: #F5ECE9 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker .share-link-item strong {
+  color: #1C2620 !important;
+  font: 400 20px/1.15 'Instrument Serif', serif !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .funding-tracker .share-link-item small {
+  margin-top: 0 !important;
+  color: #4E5B52 !important;
+  font: 10.5px/1.5 'Roboto Mono', monospace !important;
+}
+
+/* Capital Page: Unified mascot top cards + cleaner bottom listing, request, & chat cards */
+.app-shell .invoice-stat-card--listings {
+  background: #FDFDFB !important;
+}
+.app-shell .invoice-stat-card--inquiries {
+  background: #E8F0EA !important;
+}
+.app-shell .capital-page .capital-main-panel,
+.app-shell .capital-page .capital-side-card {
+  padding: 26px !important;
+  border-radius: 22px !important;
+  background: #FCFDFB !important;
+  box-shadow: 0 6px 24px rgba(28, 38, 32, 0.04) !important;
+}
+.app-shell .capital-page .sme-market-card,
+.app-shell .capital-page .invoice-app-card {
+  padding: 24px !important;
+  border-radius: 18px !important;
+  gap: 16px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.app-shell .capital-page .sme-market-card:nth-child(4n+1),
+.app-shell .capital-page .invoice-app-card:nth-child(4n+1) {
+  background: #EDF3EE !important;
+}
+.app-shell .capital-page .sme-market-card:nth-child(4n+2),
+.app-shell .capital-page .invoice-app-card:nth-child(4n+2) {
+  background: #F6F0E4 !important;
+}
+.app-shell .capital-page .sme-market-card:nth-child(4n+3),
+.app-shell .capital-page .invoice-app-card:nth-child(4n+3) {
+  background: #F5ECE9 !important;
+}
+.app-shell .capital-page .sme-market-card:nth-child(4n+4),
+.app-shell .capital-page .invoice-app-card:nth-child(4n+4) {
+  background: #ECF0F3 !important;
+}
+.app-shell .capital-page .sme-match-badge {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  padding: 8px 13px !important;
+  min-width: 72px;
+  text-align: center;
+}
+.app-shell .capital-page .match-reason-chips {
+  gap: 6px !important;
+}
+.app-shell .capital-page .match-chip {
+  background: rgba(255, 255, 255, 0.68) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  padding: 5px 9px !important;
+  font-size: 10px !important;
+  color: #36453C !important;
+}
+.app-shell .capital-page .sme-metrics-strip {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  padding: 14px 16px !important;
+  gap: 14px !important;
+}
+.app-shell .capital-page .sme-card-actions {
+  gap: 8px !important;
+}
+.app-shell .capital-page .sme-card-actions .btn,
+.app-shell .capital-page .pipeline-stage-pills .btn {
+  box-shadow: none !important;
+  min-height: 35px !important;
+  padding: 0 13px !important;
+  font-size: 10.5px !important;
+}
+.app-shell .capital-page .sme-card-actions .btn-quiet,
+.app-shell .capital-page .pipeline-stage-pills .btn-quiet {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 0 !important;
+  color: #26362C !important;
+}
+.app-shell .capital-page .request-item {
+  border: 0 !important;
+  border-radius: 14px !important;
+  padding: 16px 18px !important;
+  gap: 8px !important;
+  box-shadow: none !important;
+}
+.app-shell .capital-page .request-item:nth-child(odd) {
+  background: #E8F0EA !important;
+}
+.app-shell .capital-page .request-item:nth-child(even) {
+  background: #F4EFE3 !important;
+}
+.app-shell .capital-page .request-item small {
+  color: #536158 !important;
+  font-size: 10px !important;
+  line-height: 1.45 !important;
+}
+.app-shell .capital-page .request-item p {
+  color: #25332A !important;
+  font-size: 11.5px !important;
+  line-height: 1.55 !important;
+}
+.app-shell .capital-page .capital-side-card .chat-bubble {
+  border-radius: 14px !important;
+  padding: 12px 14px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  max-width: 92% !important;
+}
+.app-shell .capital-page .capital-side-card .chat-bubble.investor {
+  background: #F4EFE3 !important;
+}
+.app-shell .capital-page .capital-side-card .chat-bubble.sme {
+  background: #E8F0EA !important;
+}
+.app-shell .capital-page .capital-side-card .chat-input-row input {
+  border-radius: 12px !important;
+  background: #F4F6F3 !important;
+  border: 0 !important;
+}
+.app-shell .vault-page:not(.embedded-readiness) .vault-search,
+.app-shell .vault-page:not(.embedded-readiness) .vault-ocr-snippet,
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-icon,
+.app-shell .vault-page:not(.embedded-readiness) .assistant-select-label select {
+  border-radius: 2px !important;
+}
+
+/* Credit page layout reset: consistent hero, panels, and a wrapping checklist grid. */
+.app-shell .credit-page {
+  display: grid;
+  gap: clamp(22px, 2.5vw, 34px);
+  min-width: 0;
+}
+.app-shell .credit-page .credit-hero {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: center;
+  gap: clamp(24px, 5vw, 72px);
+  min-height: 0 !important;
+  padding: clamp(28px, 4vw, 52px) !important;
+  border-radius: 26px !important;
+  overflow: hidden;
+  background: linear-gradient(118deg, #edf2e6 0%, #e4eee6 58%, #e4ebf0 100%) !important;
+  box-shadow: 0 10px 28px rgba(35, 52, 40, .055) !important;
+}
+.app-shell .credit-page .credit-copy {
+  position: relative;
+  z-index: 2;
+  display: grid !important;
+  justify-items: start;
+  gap: 14px;
+  width: min(100%, 720px);
+  max-width: 720px;
+  min-width: 0;
+}
+.app-shell .credit-page .credit-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.68);
+  color: #52705a !important;
+  font: 9px/1.45 'Roboto Mono', monospace !important;
+  letter-spacing: .035em;
+}
+.app-shell .credit-page .credit-copy h2 {
+  max-width: 14ch;
+  margin: 0 !important;
+  color: #253a2c !important;
+  font: 400 clamp(34px, 4vw, 54px)/1.02 'Instrument Serif', serif !important;
+  letter-spacing: -.02em;
+}
+.app-shell .credit-page .credit-copy p {
+  max-width: 58ch;
+  margin: 0 !important;
+  color: #657468 !important;
+  font: 11px/1.7 'Roboto Mono', monospace !important;
+}
+.app-shell .credit-page .credit-copy .btn {
+  margin-top: 3px;
+}
+.app-shell .credit-page .score-dial {
+  position: relative !important;
+  inset: auto !important;
+  width: min(100%, 210px) !important;
+  height: auto !important;
+  aspect-ratio: 1;
+  justify-self: center;
+  margin: 0 !important;
+  padding: 15px !important;
+  transform: none !important;
+  animation: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.app-shell .credit-page .score-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid rgba(75, 105, 80, .08);
+  border-radius: 50%;
+  background: rgba(251, 253, 248, .88) !important;
+  box-shadow: 0 12px 28px rgba(45, 69, 50, .09);
+  text-align: center;
+}
+.app-shell .credit-page .score-inner small {
+  color: #778477 !important;
+  font: 8px/1.3 'Roboto Mono', monospace !important;
+  letter-spacing: .08em;
+}
+.app-shell .credit-page .score-inner strong,
+.app-shell .credit-page .score-inner strong * {
+  color: #26392d !important;
+  font: 400 clamp(42px, 4.2vw, 58px)/.95 'Instrument Serif', serif !important;
+  font-variant-numeric: tabular-nums;
+}
+.app-shell .credit-page .score-inner>span {
+  color: #5c7962 !important;
+  font: 9px/1.3 'Roboto Mono', monospace !important;
+}
+.app-shell .credit-page .credit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  align-items: stretch !important;
+  gap: clamp(16px, 2vw, 26px) !important;
+  margin: 0 !important;
+}
+.app-shell .credit-page .credit-grid>.panel {
+  min-width: 0;
+  padding: clamp(20px, 2.3vw, 30px) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 6px 20px rgba(35, 46, 37, .045) !important;
+}
+.app-shell .credit-page .credit-grid>.panel:first-child { background: #fbfcf8 !important; }
+.app-shell .credit-page .credit-grid>.panel:nth-child(2) { background: #f0eee5 !important; }
+.app-shell .credit-page .credit-grid .section-head {
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 18px !important;
+}
+.app-shell .credit-page .credit-grid .section-head h2,
+.app-shell .credit-page .readiness .section-head h2 {
+  margin: 0;
+  color: #2b392e;
+  font: 400 clamp(23px, 2.2vw, 29px)/1.1 'Instrument Serif', serif !important;
+}
+.app-shell .credit-page .credit-grid .section-head p,
+.app-shell .credit-page .readiness .section-head p {
+  margin: 6px 0 0 !important;
+  color: #728074 !important;
+  font: 10px/1.55 'Roboto Mono', monospace !important;
+}
+.app-shell .credit-page .factor {
+  margin-top: 0 !important;
+  padding: 13px 0 !important;
+  border-bottom: 1px solid rgba(67, 84, 66, .11);
+}
+.app-shell .credit-page .factor-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.app-shell .credit-page .factor-line>span { display: flex; min-width: 0; align-items: center; gap: 10px; }
+.app-shell .credit-page .factor-line>b { flex: 0 0 auto; overflow-wrap: anywhere; text-align: right; }
+.app-shell .credit-page .credit-streak { margin-top: 17px; padding-top: 14px; }
+.app-shell .credit-page .credit-streak-dots { flex-wrap: wrap; justify-content: flex-end; }
+.app-shell .credit-page .credit-simulator { margin-top: 16px; padding: 14px; border-radius: 15px; background: #eef1ea; }
+.app-shell .credit-page .credit-sim-pills { gap: 7px; }
+.app-shell .credit-page .credit-sim-pills button { min-height: 35px; }
+.app-shell .credit-page .step-row-btn {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 86px;
+  margin: 0 0 10px !important;
+  padding: 14px !important;
+  border: 1px solid rgba(68, 78, 61, .09) !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, .72) !important;
+  text-align: left;
+}
+.app-shell .credit-page .step-row-btn:last-child { margin-bottom: 0 !important; }
+.app-shell .credit-page .step-row-btn>div { min-width: 0; }
+.app-shell .credit-page .step-row-btn b { color: #344137; font: 500 11px/1.45 'Roboto Mono', monospace !important; }
+.app-shell .credit-page .step-row-btn p { margin: 4px 0 0; color: #728074; font: 9px/1.5 'Roboto Mono', monospace !important; }
+.app-shell .credit-page .readiness {
+  min-width: 0;
+  margin: 0 !important;
+  padding: clamp(20px, 2.5vw, 32px) !important;
+  border-radius: 22px !important;
+  background: #e9eee7 !important;
+  box-shadow: 0 6px 20px rgba(35, 46, 37, .045) !important;
+}
+.app-shell .credit-page .readiness .section-head { align-items: flex-start; gap: 16px; margin-bottom: 18px !important; }
+.app-shell .credit-page .credit-checklist-head { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.app-shell .credit-page .credit-checklist-head .tabs { flex-wrap: wrap; }
+.app-shell .credit-page .verify-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+  gap: 12px !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  scroll-snap-type: none;
+}
+.app-shell .credit-page .verify-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-width: 0 !important;
+  width: auto;
+  padding: 14px !important;
+  border: 1px solid rgba(51, 70, 54, .06) !important;
+  border-radius: 16px !important;
+  background: rgba(255,255,255,.7) !important;
+  box-shadow: none !important;
+}
+.app-shell .credit-page .verify-item>div:nth-child(2) { min-width: 0; }
+.app-shell .credit-page .verify-item b { overflow-wrap: anywhere; color: #354338; font: 500 10px/1.4 'Roboto Mono', monospace !important; }
+.app-shell .credit-page .verify-item small { overflow-wrap: anywhere; color: #748075; font: 9px/1.4 'Roboto Mono', monospace !important; }
+.app-shell .credit-page .verify-item .btn { min-height: 32px; padding: 0 10px; font-size: 9px; }
+@media (max-width: 900px) {
+  .app-shell .credit-page .credit-hero { grid-template-columns: minmax(0, 1fr) 170px; gap: 20px; }
+  .app-shell .credit-page .score-dial { width: min(100%, 170px) !important; }
+  .app-shell .credit-page .verify-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .app-shell .credit-page { gap: 20px; }
+  .app-shell .credit-page .credit-hero { grid-template-columns: 1fr; justify-items: stretch; gap: 20px; padding: 22px !important; text-align: center; }
+  .app-shell .credit-page .credit-copy { justify-items: center !important; align-items: center !important; text-align: center !important; margin-inline: auto; }
+  .app-shell .credit-page .credit-label { justify-content: center; }
+  .app-shell .credit-page .credit-copy h2 { max-width: 12ch; font-size: clamp(32px, 10vw, 42px) !important; }
+  .app-shell .credit-page .credit-copy p { max-width: 100%; font-size: 10px !important; text-align: center; }
+  .app-shell .credit-page .score-dial { width: 156px !important; justify-self: center; }
+  .app-shell .credit-page .credit-grid { grid-template-columns: 1fr; gap: 16px !important; }
+  .app-shell .credit-page .credit-grid>.panel,.app-shell .credit-page .readiness { padding: 19px !important; }
+  .app-shell .credit-page .readiness .section-head { display: grid; justify-items: center; text-align: center; }
+  .app-shell .credit-page .credit-checklist-head { justify-content: center; }
+  .app-shell .credit-page .verify-grid { grid-template-columns: 1fr; }
+  .app-shell .credit-page .verify-item { grid-template-columns: 1fr; justify-items: center; gap: 9px; padding: 16px !important; text-align: center; }
+  .app-shell .credit-page .verify-item>div:nth-child(2) { justify-items: center; text-align: center; }
+  .app-shell .credit-page .credit-streak { align-items: flex-start; flex-direction: column; }
+  .app-shell .credit-page .credit-streak-dots { justify-content: flex-start; }
+}
+
+/* Shared muted card palette: sage, lilac, sand, blue-grey, blush, pistachio. */
+:root {
+  --card-tint-sage: #E8EEE6;
+  --card-tint-lilac: #ECEAF5;
+  --card-tint-sand: #F4EBDD;
+  --card-tint-blue: #E6EDF0;
+  --card-tint-blush: #F3E8E5;
+  --card-tint-pistachio: #ECEFDF;
+}
+.app-shell .ledger-stats > .metric-card:nth-child(6n+1) { background: var(--card-tint-sage) !important; }
+.app-shell .ledger-stats > .metric-card:nth-child(6n+2) { background: var(--card-tint-lilac) !important; }
+.app-shell .ledger-stats > .metric-card:nth-child(6n+3) { background: var(--card-tint-sand) !important; }
+.app-shell .ledger-stats > .metric-card:nth-child(6n+4) { background: var(--card-tint-blue) !important; }
+.app-shell .ledger-stats > .metric-card:nth-child(6n+5) { background: var(--card-tint-blush) !important; }
+.app-shell .ledger-stats > .metric-card:nth-child(6n+6) { background: var(--card-tint-pistachio) !important; }
+
+.app-shell .portfolio-stat-cards:not(.invoice-stat-cards) > .portfolio-stat-card:nth-child(6n+1) { background: var(--card-tint-sage) !important; }
+.app-shell .portfolio-stat-cards:not(.invoice-stat-cards) > .portfolio-stat-card:nth-child(6n+2) { background: var(--card-tint-lilac) !important; }
+.app-shell .portfolio-stat-cards:not(.invoice-stat-cards) > .portfolio-stat-card:nth-child(6n+3) { background: var(--card-tint-sand) !important; }
+
+.app-shell .capital-page .sme-market-card:nth-child(6n+1),
+.app-shell .capital-page .invoice-app-list > .invoice-app-card:nth-of-type(6n+1) { background: var(--card-tint-sage) !important; }
+.app-shell .capital-page .sme-market-card:nth-child(6n+2),
+.app-shell .capital-page .invoice-app-list > .invoice-app-card:nth-of-type(6n+2) { background: var(--card-tint-lilac) !important; }
+.app-shell .capital-page .sme-market-card:nth-child(6n+3),
+.app-shell .capital-page .invoice-app-list > .invoice-app-card:nth-of-type(6n+3) { background: var(--card-tint-sand) !important; }
+.app-shell .capital-page .sme-market-card:nth-child(6n+4),
+.app-shell .capital-page .invoice-app-list > .invoice-app-card:nth-of-type(6n+4) { background: var(--card-tint-blue) !important; }
+.app-shell .capital-page .sme-market-card:nth-child(6n+5),
+.app-shell .capital-page .invoice-app-list > .invoice-app-card:nth-of-type(6n+5) { background: var(--card-tint-blush) !important; }
+.app-shell .capital-page .sme-market-card:nth-child(6n+6),
+.app-shell .capital-page .invoice-app-list > .invoice-app-card:nth-of-type(6n+6) { background: var(--card-tint-pistachio) !important; }
+
+.app-shell .capital-page .requests-list > .request-item:nth-child(6n+1) { background: var(--card-tint-sage) !important; }
+.app-shell .capital-page .requests-list > .request-item:nth-child(6n+2) { background: var(--card-tint-lilac) !important; }
+.app-shell .capital-page .requests-list > .request-item:nth-child(6n+3) { background: var(--card-tint-sand) !important; }
+.app-shell .capital-page .requests-list > .request-item:nth-child(6n+4) { background: var(--card-tint-blue) !important; }
+.app-shell .capital-page .requests-list > .request-item:nth-child(6n+5) { background: var(--card-tint-blush) !important; }
+.app-shell .capital-page .requests-list > .request-item:nth-child(6n+6) { background: var(--card-tint-pistachio) !important; }
+
+.app-shell .credit-page .readiness .verify-grid > .verify-item:nth-child(6n+1) { background: var(--card-tint-sage) !important; }
+.app-shell .credit-page .readiness .verify-grid > .verify-item:nth-child(6n+2) { background: var(--card-tint-lilac) !important; }
+.app-shell .credit-page .readiness .verify-grid > .verify-item:nth-child(6n+3) { background: var(--card-tint-sand) !important; }
+.app-shell .credit-page .readiness .verify-grid > .verify-item:nth-child(6n+4) { background: var(--card-tint-blue) !important; }
+.app-shell .credit-page .readiness .verify-grid > .verify-item:nth-child(6n+5) { background: var(--card-tint-blush) !important; }
+.app-shell .credit-page .readiness .verify-grid > .verify-item:nth-child(6n+6) { background: var(--card-tint-pistachio) !important; }
+.app-shell .credit-page .credit-grid > .panel:nth-child(2) .step-row-btn:nth-of-type(6n+1) { background: var(--card-tint-sage) !important; }
+.app-shell .credit-page .credit-grid > .panel:nth-child(2) .step-row-btn:nth-of-type(6n+2) { background: var(--card-tint-lilac) !important; }
+.app-shell .credit-page .credit-grid > .panel:nth-child(2) .step-row-btn:nth-of-type(6n+3) { background: var(--card-tint-sand) !important; }
+
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(6n+1) { background: var(--card-tint-sage) !important; }
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(6n+2) { background: var(--card-tint-lilac) !important; }
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(6n+3) { background: var(--card-tint-sand) !important; }
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(6n+4) { background: var(--card-tint-blue) !important; }
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(6n+5) { background: var(--card-tint-blush) !important; }
+.app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(6n+6) { background: var(--card-tint-pistachio) !important; }
+.app-shell .inventory-card-grid > .inventory-product-card:nth-child(6n+1) { background: var(--card-tint-sage) !important; }
+.app-shell .inventory-card-grid > .inventory-product-card:nth-child(6n+2) { background: var(--card-tint-lilac) !important; }
+.app-shell .inventory-card-grid > .inventory-product-card:nth-child(6n+3) { background: var(--card-tint-sand) !important; }
+.app-shell .inventory-card-grid > .inventory-product-card:nth-child(6n+4) { background: var(--card-tint-blue) !important; }
+.app-shell .inventory-card-grid > .inventory-product-card:nth-child(6n+5) { background: var(--card-tint-blush) !important; }
+.app-shell .inventory-card-grid > .inventory-product-card:nth-child(6n+6) { background: var(--card-tint-pistachio) !important; }
+.app-shell .inventory-card-grid > .inventory-product-card.selected { background: #FCFDFB !important; }
+
+/* Keep the Credit checklist's inner cards crisp and white. */
+.app-shell .credit-page .readiness .verify-grid > .verify-item { background: #FCFDFB !important; }
+
+/* Shared entrance and interaction motion for cards on desktop and touch screens. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell .dashboard-metrics > .metric-card,
+  .app-shell .ledger-stats > .metric-card,
+  .app-shell .portfolio-stat-cards > .portfolio-stat-card,
+  .app-shell .invoice-app-list > .invoice-app-card,
+  .app-shell .sme-discovery-list > .sme-market-card,
+  .app-shell .requests-list > .request-item,
+  .app-shell .credit-page .verify-grid > .verify-item,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card,
+  .app-shell .inventory-card-grid > .inventory-product-card {
+    animation: app-card-arrive 480ms cubic-bezier(.22, 1, .36, 1) both;
+    transition: transform 220ms cubic-bezier(.22, 1, .36, 1), box-shadow 220ms ease;
+    transform-origin: center bottom;
+  }
+  .app-shell .dashboard-metrics > :nth-child(2),
+  .app-shell .ledger-stats > :nth-child(2),
+  .app-shell .portfolio-stat-cards > :nth-child(2),
+  .app-shell .invoice-app-list > :nth-child(2),
+  .app-shell .sme-discovery-list > :nth-child(2),
+  .app-shell .requests-list > :nth-child(2),
+  .app-shell .credit-page .verify-grid > :nth-child(2),
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(2),
+  .app-shell .inventory-card-grid > :nth-child(2) { animation-delay: 45ms; }
+  .app-shell .dashboard-metrics > :nth-child(3),
+  .app-shell .ledger-stats > :nth-child(3),
+  .app-shell .portfolio-stat-cards > :nth-child(3),
+  .app-shell .invoice-app-list > :nth-child(3),
+  .app-shell .sme-discovery-list > :nth-child(3),
+  .app-shell .requests-list > :nth-child(3),
+  .app-shell .credit-page .verify-grid > :nth-child(3),
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(3),
+  .app-shell .inventory-card-grid > :nth-child(3) { animation-delay: 90ms; }
+  .app-shell .dashboard-metrics > :nth-child(4),
+  .app-shell .ledger-stats > :nth-child(4),
+  .app-shell .portfolio-stat-cards > :nth-child(4),
+  .app-shell .invoice-app-list > :nth-child(4),
+  .app-shell .sme-discovery-list > :nth-child(4),
+  .app-shell .requests-list > :nth-child(4),
+  .app-shell .credit-page .verify-grid > :nth-child(4),
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(4),
+  .app-shell .inventory-card-grid > :nth-child(4) { animation-delay: 135ms; }
+  .app-shell .dashboard-metrics > :nth-child(5),
+  .app-shell .ledger-stats > :nth-child(5),
+  .app-shell .portfolio-stat-cards > :nth-child(5),
+  .app-shell .invoice-app-list > :nth-child(5),
+  .app-shell .sme-discovery-list > :nth-child(5),
+  .app-shell .requests-list > :nth-child(5),
+  .app-shell .credit-page .verify-grid > :nth-child(5),
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(5),
+  .app-shell .inventory-card-grid > :nth-child(5) { animation-delay: 180ms; }
+  .app-shell .dashboard-metrics > :nth-child(n+6),
+  .app-shell .ledger-stats > :nth-child(n+6),
+  .app-shell .portfolio-stat-cards > :nth-child(n+6),
+  .app-shell .invoice-app-list > :nth-child(n+6),
+  .app-shell .sme-discovery-list > :nth-child(n+6),
+  .app-shell .requests-list > :nth-child(n+6),
+  .app-shell .credit-page .verify-grid > :nth-child(n+6),
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:nth-child(n+6),
+  .app-shell .inventory-card-grid > :nth-child(n+6) { animation-delay: 225ms; }
+}
+@keyframes app-card-arrive {
+  from { opacity: 0; translate: 0 12px; scale: .985; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .app-shell .dashboard-metrics > .metric-card:hover,
+  .app-shell .ledger-stats > .metric-card:hover,
+  .app-shell .portfolio-stat-cards > .portfolio-stat-card:hover,
+  .app-shell .invoice-app-list > .invoice-app-card:hover,
+  .app-shell .sme-discovery-list > .sme-market-card:hover,
+  .app-shell .requests-list > .request-item:hover,
+  .app-shell .credit-page .verify-grid > .verify-item:hover,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:hover,
+  .app-shell .inventory-card-grid > .inventory-product-card:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 12px 28px rgba(38, 52, 42, .11) !important;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .app-shell .dashboard-metrics > .metric-card:active,
+  .app-shell .ledger-stats > .metric-card:active,
+  .app-shell .portfolio-stat-cards > .portfolio-stat-card:active,
+  .app-shell .invoice-app-list > .invoice-app-card:active,
+  .app-shell .sme-discovery-list > .sme-market-card:active,
+  .app-shell .requests-list > .request-item:active,
+  .app-shell .credit-page .verify-grid > .verify-item:active,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card:active,
+  .app-shell .inventory-card-grid > .inventory-product-card:active {
+    transform: scale(.99);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .dashboard-metrics > .metric-card,
+  .app-shell .ledger-stats > .metric-card,
+  .app-shell .portfolio-stat-cards > .portfolio-stat-card,
+  .app-shell .invoice-app-list > .invoice-app-card,
+  .app-shell .sme-discovery-list > .sme-market-card,
+  .app-shell .requests-list > .request-item,
+  .app-shell .credit-page .verify-grid > .verify-item,
+  .app-shell .vault-page:not(.embedded-readiness) .vault-doc-card,
+  .app-shell .inventory-card-grid > .inventory-product-card {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* Give invoice and microloan cards a clearly visible entrance and hover response. */
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell .invoice-financing-page .invoice-app-card,
+  .app-shell .microloans-page .invoice-app-card {
+    animation: invoice-card-enter 680ms cubic-bezier(.2, .8, .2, 1) both !important;
+    transition: transform 280ms cubic-bezier(.2, .8, .2, 1), box-shadow 280ms ease, border-color 280ms ease !important;
+    touch-action: manipulation;
+  }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(2),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(2) { animation-delay: 70ms !important; }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(3),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(3) { animation-delay: 140ms !important; }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(4),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(4) { animation-delay: 210ms !important; }
+  .app-shell .invoice-financing-page .invoice-app-card:nth-of-type(n+5),
+  .app-shell .microloans-page .invoice-app-card:nth-of-type(n+5) { animation-delay: 280ms !important; }
+}
+@keyframes invoice-card-enter {
+  from { opacity: 0; translate: 0 24px; scale: .965; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .app-shell .invoice-financing-page .invoice-app-card:hover,
+  .app-shell .microloans-page .invoice-app-card:hover,
+  .app-shell .invoice-financing-page .invoice-app-card:focus-within,
+  .app-shell .microloans-page .invoice-app-card:focus-within {
+    translate: none !important;
+    scale: 1 !important;
+    transform: translateY(-8px) scale(1.015) !important;
+    border-color: rgba(61, 88, 66, .2) !important;
+    box-shadow: 0 18px 36px rgba(42, 55, 44, .16) !important;
+  }
+  .app-shell .invoice-financing-page .invoice-app-card:hover::before,
+  .app-shell .microloans-page .invoice-app-card:hover::before,
+  .app-shell .invoice-financing-page .invoice-app-card:focus-within::before,
+  .app-shell .microloans-page .invoice-app-card:focus-within::before { opacity: 1; transform: scaleY(1); }
+  .app-shell .invoice-financing-page .invoice-app-card:hover::after,
+  .app-shell .microloans-page .invoice-app-card:hover::after,
+  .app-shell .invoice-financing-page .invoice-app-card:focus-within::after,
+  .app-shell .microloans-page .invoice-app-card:focus-within::after { opacity: 1; transform: scale(1); }
+}
+@media (hover: none), (pointer: coarse) {
+  .app-shell .invoice-financing-page .invoice-app-card:has(:active),
+  .app-shell .microloans-page .invoice-app-card:has(:active) {
+    transform: scale(.985) !important;
+    box-shadow: 0 5px 14px rgba(42, 55, 44, .08) !important;
+  }
+  .app-shell .invoice-financing-page .invoice-app-card:has(:active)::before,
+  .app-shell .microloans-page .invoice-app-card:has(:active)::before { opacity: 1; transform: scaleY(.8); }
+}
+
+/* Add a little more room between workspace navigation, page titles, and content. */
+.app-shell .landing-nav { height: 96px !important; }
+.app-shell .page-wrap { padding-top: clamp(124px, 13vh, 160px) !important; }
+.app-shell .page-heading,
+.app-shell .welcome-line {
+  padding-block: 10px;
+  margin-bottom: clamp(36px, 3.5vw, 48px) !important;
+}
+@media (max-width: 650px) {
+  .app-shell .landing-nav { height: 78px !important; }
+  .app-shell .page-wrap { padding-top: clamp(100px, 12vh, 126px) !important; }
+  .app-shell .page-heading,
+  .app-shell .welcome-line { padding-block: 8px; margin-bottom: 30px !important; }
+}
+.app-shell .page-heading h1,
+.app-shell .welcome-line h1 { font-size: clamp(36px, 4vw, 48px) !important; }
+@media (max-width: 680px) {
+  .app-shell .page-heading h1,
+  .app-shell .welcome-line h1 { font-size: clamp(34px, 9vw, 42px) !important; }
+}
+
+/* Keep the invoice workspace aligned with its heading and reduce the dead space. */
+.app-shell .invoice-financing-page > .page-heading {
+  min-height: 0 !important;
+  align-items: center !important;
+  margin-bottom: 16px !important;
+}
+.app-shell .invoice-financing-page > .page-heading > .btn {
+  align-self: center;
+  flex: 0 0 auto;
+}
+.app-shell .invoice-financing-page > .invoice-stat-cards {
+  padding: 8px clamp(0px, 1.4vw, 20px) 24px;
+}
+@media (max-width: 760px) {
+  .app-shell .invoice-financing-page > .page-heading { gap: 14px; margin-bottom: 16px !important; }
+  .app-shell .invoice-financing-page > .invoice-stat-cards { padding: 0 0 20px; }
 }

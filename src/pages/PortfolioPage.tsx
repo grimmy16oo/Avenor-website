@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Check,
   Copy,
+  Crown,
   Download,
   Eye,
   FileCheck2,
@@ -26,6 +27,7 @@ import {
   type VaultDocument,
 } from '../data/mockData';
 import { Heading } from '../components/ui/shared';
+import { useAvenor } from '../context/AvenorStore';
 
 type Props = {
   language: 'bn' | 'en';
@@ -68,6 +70,8 @@ export default function PortfolioPage({
   embedded = false,
 }: Props) {
   const bn = language === 'bn';
+  const { plans } = useAvenor();
+  const isPremium = plans.sme === 'premium';
   const [searchParams] = useSearchParams();
   const sharedToken = searchParams.get('share');
   const sharedLink = shareLinks.find((link) => link.token === sharedToken);
@@ -214,7 +218,18 @@ export default function PortfolioPage({
               >
                 <Eye size={15} /> {investorPreview ? 'Exit Investor Preview' : 'Investor-Facing View'}
               </button>
-              <button type="button" className="btn btn-quiet" onClick={() => window.print()}>
+              <button
+                type="button"
+                className="btn btn-quiet"
+                onClick={() => {
+                  if (!isPremium) {
+                    notify('Downloadable business reports are a Premium SME feature.');
+                    return;
+                  }
+                  window.print();
+                }}
+              >
+                {!isPremium && <Lock size={13} />}
                 <Download size={15} /> {bn ? 'রিপোর্ট ডাউনলোড' : 'Download Report'}
               </button>
             </div>
@@ -238,7 +253,18 @@ export default function PortfolioPage({
             >
               <Eye size={15} /> {investorPreview ? 'Exit Investor Preview' : 'Investor-Facing View'}
             </button>
-            <button type="button" className="btn btn-quiet" onClick={() => window.print()}>
+            <button
+              type="button"
+              className="btn btn-quiet"
+              onClick={() => {
+                if (!isPremium) {
+                  notify('Downloadable business reports are a Premium SME feature.');
+                  return;
+                }
+                window.print();
+              }}
+            >
+              {!isPremium && <Lock size={13} />}
               <Download size={15} /> {bn ? 'রিপোর্ট ডাউনলোড' : 'Download Report'}
             </button>
           </div>
@@ -445,79 +471,99 @@ export default function PortfolioPage({
             <section className="panel portfolio-control-card">
               <div className="control-head">
                 <Link2 size={16} />
-                <h3>Create Time-Limited Share Link</h3>
+                <h3>One-Click Portfolio Sharing</h3>
+                {!isPremium && <span className="pill-soft"><Crown size={12} /> Premium</span>}
               </div>
-              <form className="share-link-form" onSubmit={createShareLink}>
-                <input
-                  type="text"
-                  placeholder="Investor / Partner name"
-                  value={recipientName}
-                  onChange={(e) => setRecipientName(e.target.value)}
-                />
-                <input
-                  type="text"
-                  placeholder="Organization (e.g. BRAC Bank SME)"
-                  value={recipientOrg}
-                  onChange={(e) => setRecipientOrg(e.target.value)}
-                />
-                <select value={expiryDays} onChange={(e) => setExpiryDays(Number(e.target.value))}>
-                  <option value={7}>Expires in 7 days</option>
-                  <option value={14}>Expires in 14 days</option>
-                  <option value={30}>Expires in 30 days</option>
-                </select>
-                <button type="submit" className="btn btn-primary">
-                  <Lock size={14} /> Generate permissioned link
-                </button>
-              </form>
+              {!isPremium ? (
+                <div className="premium-lock-box">
+                  <p>
+                    Creating & previewing your portfolio is <strong>free</strong>. Upgrade to SME Premium for
+                    one-click permissioned sharing links and access revocation.
+                  </p>
+                  <Link to="/subscription" className="btn btn-primary btn-sm">
+                    <Crown size={13} /> View SME Premium plans
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <form className="share-link-form" onSubmit={createShareLink}>
+                    <input
+                      type="text"
+                      placeholder="Investor / Partner name"
+                      value={recipientName}
+                      onChange={(e) => setRecipientName(e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      placeholder="Organization (e.g. BRAC Bank SME)"
+                      value={recipientOrg}
+                      onChange={(e) => setRecipientOrg(e.target.value)}
+                    />
+                    <select value={expiryDays} onChange={(e) => setExpiryDays(Number(e.target.value))}>
+                      <option value={7}>Expires in 7 days</option>
+                      <option value={14}>Expires in 14 days</option>
+                      <option value={30}>Expires in 30 days</option>
+                    </select>
+                    <button type="submit" className="btn btn-primary">
+                      <Lock size={14} /> Generate permissioned link
+                    </button>
+                  </form>
 
-              <div className="share-links-list">
-                {shareLinks.length === 0 && <div className="capital-empty-state"><strong>No share links yet</strong><span>Create a link after selecting the sections and documents an investor may view.</span></div>}
-                {shareLinks.map((link) => {
-                  const expired = new Date(`${link.expiresAt}T23:59:59`) < new Date();
-                  const active = link.status === 'Active' && !expired;
-                  return <div key={link.id} className={`share-link-item ${active ? '' : 'revoked'}`}>
-                    <div>
-                      <strong>{link.recipientName}</strong>
-                      <small>
-                        {link.recipientOrg} · Expires {link.expiresAt} · {link.status}
-                      </small>
-                    </div>
-                    <div className="share-link-btns">
-                      {active && (
-                        <>
-                          <button type="button" className="btn btn-quiet btn-sm" onClick={() => copyLink(link.token)}>
-                            <Copy size={13} /> Copy
-                          </button>
-                          <button type="button" className="btn btn-quiet btn-sm" onClick={() => simulateInvestorView(link)}>
-                            <Eye size={13} /> Demo preview
-                          </button>
-                          <button type="button" className="btn btn-quiet btn-sm" onClick={() => revokeLink(link.id)}>
-                            <XCircle size={13} /> Revoke
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>;
-                })}
-              </div>
+                  <div className="share-links-list">
+                    {shareLinks.length === 0 && <div className="capital-empty-state"><strong>No share links yet</strong><span>Create a link after selecting the sections and documents an investor may view.</span></div>}
+                    {shareLinks.map((link) => {
+                      const expired = new Date(`${link.expiresAt}T23:59:59`) < new Date();
+                      const active = link.status === 'Active' && !expired;
+                      return <div key={link.id} className={`share-link-item ${active ? '' : 'revoked'}`}>
+                        <div>
+                          <strong>{link.recipientName}</strong>
+                          <small>
+                            {link.recipientOrg} · Expires {link.expiresAt} · {link.status}
+                          </small>
+                        </div>
+                        <div className="share-link-btns">
+                          {active && (
+                            <>
+                              <button type="button" className="btn btn-quiet btn-sm" onClick={() => copyLink(link.token)}>
+                                <Copy size={13} /> Copy
+                              </button>
+                              <button type="button" className="btn btn-quiet btn-sm" onClick={() => simulateInvestorView(link)}>
+                                <Eye size={13} /> Demo preview
+                              </button>
+                              <button type="button" className="btn btn-quiet btn-sm" onClick={() => revokeLink(link.id)}>
+                                <XCircle size={13} /> Revoke
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>;
+                    })}
+                  </div>
+                </>
+              )}
             </section>
 
             <section className="panel portfolio-control-card">
               <div className="control-head">
                 <History size={16} />
                 <h3>Investor Access History</h3>
+                {!isPremium && <span className="pill-soft"><Lock size={11} /> Premium</span>}
               </div>
-              <div className="access-log-list">
-                {accessLogs.map((log) => (
-                  <div key={log.id} className="access-log-row">
-                    <strong>
-                      {log.viewer} ({log.org})
-                    </strong>
-                    <small>{log.accessedAt}</small>
-                    <small>Viewed: {log.sectionsViewed.join(', ')}</small>
-                  </div>
-                ))}
-              </div>
+              {!isPremium ? (
+                <p className="muted-sub">Upgrade to Premium to see detailed investor access timestamps and opened documents.</p>
+              ) : (
+                <div className="access-log-list">
+                  {accessLogs.map((log) => (
+                    <div key={log.id} className="access-log-row">
+                      <strong>
+                        {log.viewer} ({log.org})
+                      </strong>
+                      <small>{log.accessedAt}</small>
+                      <small>Viewed: {log.sectionsViewed.join(', ')}</small>
+                    </div>
+                  ))}
+                </div>
+              )}
             </section>
           </aside>
         )}

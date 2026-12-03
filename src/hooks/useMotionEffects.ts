@@ -7,13 +7,16 @@ const revealTargets = [
   '.voice-layout', '.profile-hero', '.preferences', '.panel', '.metric-card', '.dues-list-row', '.factor',
   '.step-row', '.verify-item', '.snapshot-metric', '.preference-row', '.parsed-row',
   '.needs-attention', '.attention-item', '.dashboard-due-row', '.profile-readiness',
-  '.portfolio-stat-card',
+  '.portfolio-stat-card', '.portfolio-section-card', '.portfolio-control-card',
+  '.sme-market-card', '.invoice-app-card', '.request-item',
+  '.vault-doc-card', '.pipeline-step', '.assistant-item',
+  '.account-type-card', '.sub-plan-card', '.onboarding-form-panel', '.dashboard-pl-summary',
   '.inventory-product-card', '.inventory-selected-panel',
   '.landing-hero-card', '.landing-hero-title', '.landing-chip-row', '.landing-section-heading', '.landing-feature-card', '.landing-metric',
 ].join(',');
 
 export function useMotionEffects() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,23 +37,29 @@ export function useMotionEffects() {
             (entry.target as HTMLElement).dataset.reveal = 'visible';
             observer?.unobserve(entry.target);
           });
-        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' })
+        }, { threshold: 0.02, rootMargin: '40px 0px 40px 0px' })
       : null;
 
     const registerElements = () => {
+      const rootChild = page.querySelector<HTMLElement>(':scope > div');
+      const isSinglePageWrapper =
+        rootChild &&
+        /vault-page|capital-page|portfolio-page|onboarding-page|subscription-page|investor-dashboard-view/.test(
+          rootChild.className,
+        );
       const pageBlocks = page.closest('.app-shell')
-        ? [...page.querySelectorAll<HTMLElement>(':scope > *')]
+        ? [...page.querySelectorAll<HTMLElement>(isSinglePageWrapper ? ':scope > div > *' : ':scope > *')]
         : [];
       const nodes = [...new Set([...pageBlocks, ...page.querySelectorAll<HTMLElement>(revealTargets)])];
       nodes.forEach((node, index) => {
         if (observedNodes.has(node)) return;
         observedNodes.add(node);
 
-        const staggerItems = node.matches('.metric-grid, .ledger-stats, .content-grid, .feature-grid, .story-step-list, .dues-list, .verify-grid, .inventory-card-grid')
+        const staggerItems = node.matches('.metric-grid, .ledger-stats, .content-grid, .feature-grid, .story-step-list, .dues-list, .verify-grid, .inventory-card-grid, .sme-discovery-list, .invoice-app-list, .requests-list, .vault-list, .pipeline-steps, .account-type-cards, .sub-compare-grid, .portfolio-stat-cards, .assistant-checklist')
           ? [...node.children]
           : [];
         staggerItems.forEach((child, itemIndex) => {
-          (child as HTMLElement).style.setProperty('--item-delay', `${itemIndex * 65}ms`);
+          (child as HTMLElement).style.setProperty('--item-delay', `${Math.min(itemIndex, 7) * 55}ms`);
         });
 
         if (reducedMotion || !observer) {
@@ -59,12 +68,12 @@ export function useMotionEffects() {
         }
 
         node.dataset.reveal = 'pending';
-        node.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 55}ms`);
+        node.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 45}ms`);
         observer.observe(node);
       });
 
       parallaxTargets = [...page.querySelectorAll<HTMLElement>('.welcome-line, .credit-hero, .profile-hero, .voice-orb')];
-      scrollCards = [...page.querySelectorAll<HTMLElement>('.panel, .metric-card, .landing-feature-card, .inventory-product-card')];
+      scrollCards = [...page.querySelectorAll<HTMLElement>('.panel, .metric-card, .landing-feature-card, .inventory-product-card, .portfolio-stat-card, .sme-market-card, .invoice-app-card, .vault-doc-card, .sub-plan-card, .account-type-card')];
       cardImages = [...page.querySelectorAll<HTMLElement>('.metric-card .metric-hero-img')];
       bgLayers = [...page.querySelectorAll<HTMLElement>('.contour-art, .partner-contours, .hero-decoration')];
       scrollCards.forEach((card, index) => {
@@ -153,7 +162,7 @@ export function useMotionEffects() {
       bgLayers.forEach(layer => layer.style.removeProperty('--bg-parallax-y'));
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [pathname]);
+  }, [pathname, search]);
 
   useEffect(() => {
     const shell = document.querySelector<HTMLElement>('.app-shell, .public-shell');
@@ -175,7 +184,7 @@ export function useMotionEffects() {
       window.removeEventListener('resize', update);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [pathname]);
+  }, [pathname, search]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

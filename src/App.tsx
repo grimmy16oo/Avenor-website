@@ -11,6 +11,8 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const CapitalPage = lazy(() => import('./pages/CapitalPage'));
 const DocumentsPage = lazy(() => import('./pages/DocumentsPage'));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const SubscriptionPage = lazy(() => import('./pages/SubscriptionPage'));
 import { useMotionEffects } from './hooks/useMotionEffects';
 import { AvenorProvider, useAvenor, type UserProfile } from './context/AvenorStore';
 
@@ -214,6 +216,8 @@ function AppShell() {
                     />
                   }
                 />
+                <Route path="/onboarding" element={<OnboardingPage />} />
+                <Route path="/subscription" element={<SubscriptionPage />} />
                 <Route path="/voice" element={<Navigate to="/app#voice-ledger" replace />} />
                 <Route
                   path="/profile"

@@ -1,28 +1,41 @@
 import { createContext, useContext, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import {
   BDT,
+  demoCapitalProviders,
+  demoOpportunities,
   dues as initialDues,
   initialAccessLogs,
+  initialActivityEvents,
   initialConnectionRequests,
   initialDocuments,
   initialInvestorMessages,
   initialInvoiceApps,
   initialMarketplaceSmes,
   initialPayables,
+  initialPipelineDeals,
   initialProducts,
   initialShareLinks,
   initialTransactions,
+  type AccountType,
   type ConnectionRequest,
   type CustomerDue,
+  type DemoCapitalProvider,
+  type DemoOpportunityListing,
+  type InvestorActivityEvent,
   type InvestorMessage,
   type InvoiceFinancingApp,
+  type LoanInvestorPreferences,
   type MarketplaceSME,
   type PaymentMethod,
+  type PipelineDeal,
   type PortfolioAccessLog,
   type Product,
   type ShareLink,
+  type SMEPreferences,
+  type SubscriptionTier,
   type SupplierPayable,
   type Transaction,
+  type VCPreferences,
   type VaultDocument,
 } from '../data/mockData';
 
@@ -165,9 +178,55 @@ function usePersistedState<T>(key: string, fallback: T): [T, Dispatch<SetStateAc
   return [state, setState];
 }
 
+const defaultSmePrefs: SMEPreferences = {
+  stage: 'Growing',
+  size: 'Small (10–49)',
+  sectors: ['Retail and Wholesale', 'Garments and Textiles'],
+  financingKind: 'debt',
+  debtCategories: ['Working Capital', 'Invoice Financing'],
+  equityStage: 'Seed',
+  targetAmount: 350000,
+  operatingYears: 3,
+  description: 'Apparel & boutique retail with verified bKash merchant inflows and recurring wholesale buyers.',
+};
+
+const defaultLoanPrefs: LoanInvestorPreferences = {
+  organization: 'Padma SME Growth Fund',
+  loanTypes: ['Working Capital', 'Invoice Financing', 'Trade Financing'],
+  sectors: ['Retail and Wholesale', 'Garments and Textiles', 'Food Processing'],
+  minAmount: 100000,
+  maxAmount: 2000000,
+  locations: ['Dhaka', 'Bogura', 'Narayanganj'],
+  stages: ['Growing', 'Established'],
+  durationMonths: '6–18 months',
+  repaymentPreference: 'Monthly Installment',
+  expectedReturnNote: 'Agreed profit/interest schedule per SME terms',
+};
+
+const defaultVcPrefs: VCPreferences = {
+  firmName: 'Dhaka Frontier Ventures',
+  industries: ['Technology', 'Logistics', 'Healthcare', 'Retail and Wholesale'],
+  equityStages: ['Pre-seed', 'Seed', 'Series A'],
+  minAmount: 1500000,
+  maxAmount: 15000000,
+  locations: ['Dhaka', 'Chattogram'],
+  strategicFocus: 'Tech-enabled supply chain, B2B commerce, and healthcare infrastructure in Bangladesh.',
+};
+
 type AvenorContextValue = {
   language: 'bn' | 'en';
   setLanguage: Dispatch<SetStateAction<'bn' | 'en'>>;
+  accountType: AccountType;
+  setAccountType: Dispatch<SetStateAction<AccountType>>;
+  plans: Record<AccountType, SubscriptionTier>;
+  activePlan: SubscriptionTier;
+  setPlanForAccount: (type: AccountType, tier: SubscriptionTier) => void;
+  smePrefs: SMEPreferences;
+  setSmePrefs: Dispatch<SetStateAction<SMEPreferences>>;
+  loanPrefs: LoanInvestorPreferences;
+  setLoanPrefs: Dispatch<SetStateAction<LoanInvestorPreferences>>;
+  vcPrefs: VCPreferences;
+  setVcPrefs: Dispatch<SetStateAction<VCPreferences>>;
   roleMode: RoleMode;
   setRoleMode: Dispatch<SetStateAction<RoleMode>>;
   user: UserProfile;
@@ -195,6 +254,14 @@ type AvenorContextValue = {
   accessLogs: PortfolioAccessLog[];
   setAccessLogs: Dispatch<SetStateAction<PortfolioAccessLog[]>>;
   marketplaceSmes: MarketplaceSME[];
+  demoListings: DemoOpportunityListing[];
+  demoProviders: DemoCapitalProvider[];
+  shortlistedIds: string[];
+  toggleShortlist: (id: string, businessName?: string) => void;
+  pipelineDeals: PipelineDeal[];
+  setPipelineDeals: Dispatch<SetStateAction<PipelineDeal[]>>;
+  activityEvents: InvestorActivityEvent[];
+  setActivityEvents: Dispatch<SetStateAction<InvestorActivityEvent[]>>;
   connectionRequests: ConnectionRequest[];
   setConnectionRequests: Dispatch<SetStateAction<ConnectionRequest[]>>;
   investorMessages: InvestorMessage[];
@@ -217,7 +284,31 @@ const AvenorContext = createContext<AvenorContextValue | null>(null);
 
 export function AvenorProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = usePersistedState<'bn' | 'en'>('avenor-language', 'en');
-  const [roleMode, setRoleMode] = usePersistedState<RoleMode>('avenor-role-mode', 'sme');
+  const [accountType, setAccountType] = usePersistedState<AccountType>('avenor-account-type', 'sme');
+  const [plans, setPlans] = usePersistedState<Record<AccountType, SubscriptionTier>>('avenor-plans', {
+    sme: 'free',
+    loan_investor: 'free',
+    vc: 'free',
+  });
+  const [smePrefs, setSmePrefs] = usePersistedState<SMEPreferences>('avenor-sme-prefs', defaultSmePrefs);
+  const [loanPrefs, setLoanPrefs] = usePersistedState<LoanInvestorPreferences>('avenor-loan-prefs', defaultLoanPrefs);
+  const [vcPrefs, setVcPrefs] = usePersistedState<VCPreferences>('avenor-vc-prefs', defaultVcPrefs);
+  const [shortlistedIds, setShortlistedIds] = usePersistedState<string[]>('avenor-shortlist', ['opp-maya']);
+  const [pipelineDeals, setPipelineDeals] = usePersistedState<PipelineDeal[]>('avenor-pipeline', initialPipelineDeals);
+  const [activityEvents, setActivityEvents] = usePersistedState<InvestorActivityEvent[]>(
+    'avenor-activity-events',
+    initialActivityEvents,
+  );
+
+  const roleMode: RoleMode = accountType === 'sme' ? 'sme' : 'partner';
+  const setRoleMode: Dispatch<SetStateAction<RoleMode>> = (next) => {
+    const resolved = typeof next === 'function' ? next(roleMode) : next;
+    setAccountType(resolved === 'sme' ? 'sme' : 'loan_investor');
+  };
+  const activePlan = plans[accountType];
+  const setPlanForAccount = (type: AccountType, tier: SubscriptionTier) => {
+    setPlans((prev) => ({ ...prev, [type]: tier }));
+  };
   const [user, setUser] = usePersistedState<UserProfile>('avenor-user-profile', defaultUser);
   const [range, setRange] = useState('7D');
   const [items, setItems] = usePersistedState<Product[]>('avenor-products', initialProducts);
@@ -362,11 +453,35 @@ export function AvenorProvider({ children }: { children: ReactNode }) {
     notify(`${BDT(amount)} paid to ${bill.supplier}.`);
   };
 
+  const toggleShortlist = (id: string, businessName?: string) => {
+    setShortlistedIds((prev) => {
+      const exists = prev.includes(id);
+      const next = exists ? prev.filter((x) => x !== id) : [id, ...prev];
+      notify(
+        exists
+          ? `Removed ${businessName || 'business'} from shortlist.`
+          : `Shortlisted ${businessName || 'business'}.`,
+      );
+      return next;
+    });
+  };
+
   return (
     <AvenorContext.Provider
       value={{
         language,
         setLanguage,
+        accountType,
+        setAccountType,
+        plans,
+        activePlan,
+        setPlanForAccount,
+        smePrefs,
+        setSmePrefs,
+        loanPrefs,
+        setLoanPrefs,
+        vcPrefs,
+        setVcPrefs,
         roleMode,
         setRoleMode,
         user,
@@ -392,6 +507,14 @@ export function AvenorProvider({ children }: { children: ReactNode }) {
         accessLogs,
         setAccessLogs,
         marketplaceSmes,
+        demoListings: demoOpportunities,
+        demoProviders: demoCapitalProviders,
+        shortlistedIds,
+        toggleShortlist,
+        pipelineDeals,
+        setPipelineDeals,
+        activityEvents,
+        setActivityEvents,
         connectionRequests,
         setConnectionRequests,
         investorMessages,

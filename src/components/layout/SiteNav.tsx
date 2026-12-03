@@ -1,14 +1,30 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Bell, BriefcaseBusiness, Check, ChevronDown, LogIn, LogOut, Menu, User, X } from 'lucide-react';
-import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
-import type { AppNotification, UserProfile } from '../../context/AvenorStore';
+import { ArrowUpRight, Bell, BriefcaseBusiness, Check, ChevronDown, Crown, LogIn, LogOut, Menu, SlidersHorizontal, User, X } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAvenor, type AppNotification, type UserProfile } from '../../context/AvenorStore';
+import type { AccountType } from '../../data/mockData';
 
-const links = [
+const smeLinks = [
   ['/app', 'HOME'],
   ['/ledger', 'TRANSACTIONS'],
   ['/inventory', 'INVENTORY'],
   ['/documents', 'DOCUMENT'],
   ['/capital', 'CAPITAL'],
+] as const;
+
+const loanLinks = [
+  ['/app', 'OVERVIEW'],
+  ['/capital', 'DISCOVER SMEs'],
+  ['/capital?tab=pipeline', 'PIPELINE'],
+  ['/capital?tab=invoice', 'INVOICE FINANCING'],
+  ['/subscription', 'PLANS'],
+] as const;
+
+const vcLinks = [
+  ['/app', 'OVERVIEW'],
+  ['/capital', 'DISCOVER STARTUPS'],
+  ['/capital?tab=pipeline', 'DEAL PIPELINE'],
+  ['/subscription', 'PLANS'],
 ] as const;
 const bnLabels: Record<string, string> = {
   '/app': 'হোম',
@@ -49,7 +65,25 @@ export default function SiteNav({
   const [profileOpen, setProfileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const { accountType, setAccountType, activePlan, notify } = useAvenor();
+  const activeLinks = accountType === 'sme' ? smeLinks : accountType === 'loan_investor' ? loanLinks : vcLinks;
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const switchAccountRole = (nextType: AccountType) => {
+    setAccountType(nextType);
+    const label =
+      nextType === 'sme' ? 'Business / SME' : nextType === 'loan_investor' ? 'Loan Investor' : 'Venture Capitalist';
+    notify(`Switched to ${label} view.`);
+    const path = location.pathname;
+    const search = location.search;
+    if (nextType !== 'sme' && ['/ledger', '/inventory', '/documents', '/dues', '/profile', '/credit'].includes(path)) {
+      navigate('/app');
+    } else if (nextType === 'vc' && path === '/capital' && search.includes('invoice')) {
+      navigate('/capital');
+    } else if (nextType === 'sme' && path === '/capital' && search.includes('pipeline')) {
+      navigate('/capital');
+    }
+  };
   const [nameInput, setNameInput] = useState(user?.name || 'Maya Akter');
   const [emailInput, setEmailInput] = useState(user?.email || 'maya@avenorboutique.bd');
   const profileRef = useRef<HTMLDivElement>(null);
@@ -100,14 +134,63 @@ export default function SiteNav({
         </Link>
 
         <nav className={menuOpen ? 'landing-links open' : 'landing-links'} aria-label="Main navigation">
-          {links.map(([to, label]) => {
-            const active = location.pathname === to || (workspace && location.pathname === '/' && to === '/app');
-            return <NavLink key={to} to={to} aria-current={active ? 'page' : undefined} onClick={() => setMenuOpen(false)}>{bn ? bnLabels[to] : label}</NavLink>;
+          {activeLinks.map(([to, label]) => {
+            const current = location.pathname + (location.search || '');
+            const active =
+              current === to ||
+              (to === '/app' && workspace && location.pathname === '/');
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={active ? 'active' : undefined}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  setMenuOpen(false);
+                  if (to.startsWith('/capital')) {
+                    window.setTimeout(() => {
+                      const target = document.getElementById('capital-tab-content');
+                      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 90);
+                  } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
+                }}
+              >
+                {bn && bnLabels[to] ? bnLabels[to] : label}
+              </Link>
+            );
           })}
         </nav>
 
         <div className="nav-corner-actions">
           {!workspace && <Link to="/app" className="landing-enter">{bn ? 'অ্যাপে প্রবেশ করুন' : 'ENTER APP'} <ArrowUpRight size={15} /></Link>}
+
+          {workspace && (
+            <div className="nav-role-pill" role="group" aria-label="Account type">
+              {([
+                ['sme', 'SME'],
+                ['loan_investor', 'Loan'],
+                ['vc', 'VC'],
+              ] as [AccountType, string][]).map(([type, label]) => (
+                <button
+                  key={type}
+                  type="button"
+                  className={accountType === type ? 'active' : ''}
+                  aria-pressed={accountType === type}
+                  onClick={() => switchAccountRole(type)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {workspace && (
+            <Link to="/subscription" className="nav-plan-pill" title="View Free vs Premium plans">
+              <Crown size={12} /> {activePlan === 'premium' ? 'Premium' : 'Free'}
+            </Link>
+          )}
 
           {workspace && (
             <button
@@ -170,6 +253,30 @@ export default function SiteNav({
                     >
                       <BriefcaseBusiness size={14} />
                       <span>SME Profile</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-profile-item"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate('/onboarding');
+                      }}
+                    >
+                      <SlidersHorizontal size={14} />
+                      <span>Account & Preferences</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-profile-item"
+                      onClick={() => {
+                        setProfileOpen(false);
+                        navigate('/subscription');
+                      }}
+                    >
+                      <Crown size={14} />
+                      <span>Subscription & Plans</span>
                     </button>
                     <button
                       type="button"

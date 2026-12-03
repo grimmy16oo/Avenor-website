@@ -562,3 +562,511 @@ export const fundingOpportunities: FundingOpportunity[] = [
     summary: 'Connect with verified SME investors via permissioned digital portfolios.',
   },
 ];
+
+/* ==========================================================================
+   Three Account Types, Multi-Select Interests, Matching & Subscriptions
+   ========================================================================== */
+export type AccountType = 'sme' | 'loan_investor' | 'vc';
+export type SubscriptionTier = 'free' | 'premium';
+export type FinancingKind = 'debt' | 'equity';
+
+export const DEBT_CATEGORIES = [
+  'Microloan',
+  'Invoice Financing',
+  'Working Capital',
+  'Short-term Loan',
+  'Equipment Financing',
+  'Agricultural Loan',
+  'Trade Financing',
+  'Business Expansion Loan',
+] as const;
+
+export const VC_EQUITY_STAGES = [
+  'Pre-seed',
+  'Seed',
+  'Series A',
+  'Series B',
+  'Growth Capital',
+  'Strategic Equity',
+] as const;
+
+export const BUSINESS_SECTORS = [
+  'Agriculture',
+  'Garments and Textiles',
+  'Manufacturing',
+  'Retail and Wholesale',
+  'Food Processing',
+  'Technology',
+  'Healthcare',
+  'Logistics',
+  'Construction',
+  'Professional Services',
+  'Education',
+  'Other',
+] as const;
+
+export const BD_LOCATIONS = ['Dhaka', 'Chattogram', 'Bogura', 'Narayanganj', 'Sylhet', 'Khulna', 'Rajshahi'] as const;
+
+export type SMEPreferences = {
+  stage: 'Early' | 'Growing' | 'Established';
+  size: 'Micro (1–9)' | 'Small (10–49)' | 'Medium (50–199)';
+  sectors: string[];
+  financingKind: FinancingKind;
+  debtCategories: string[];
+  equityStage: string;
+  targetAmount: number;
+  operatingYears: number;
+  description: string;
+};
+
+export type LoanInvestorPreferences = {
+  organization: string;
+  loanTypes: string[];
+  sectors: string[];
+  minAmount: number;
+  maxAmount: number;
+  locations: string[];
+  stages: string[];
+  durationMonths: string;
+  repaymentPreference: 'Monthly Installment' | 'Revenue-Linked' | 'Invoice Settlement';
+  expectedReturnNote: string;
+};
+
+export type VCPreferences = {
+  firmName: string;
+  industries: string[];
+  equityStages: string[];
+  minAmount: number;
+  maxAmount: number;
+  locations: string[];
+  strategicFocus: string;
+};
+
+export type DemoOpportunityListing = {
+  id: string;
+  businessName: string;
+  sector: string;
+  location: string;
+  stage: string;
+  financingKind: FinancingKind;
+  financingCategory: string;
+  equityStage?: string;
+  requiredAmount: number;
+  monthlyRevenue: number;
+  portfolioShared: boolean;
+  overview: string;
+  isDemoData: true;
+};
+
+export type DemoCapitalProvider = {
+  id: string;
+  name: string;
+  organization: string;
+  providerType: 'loan_investor' | 'vc';
+  categories: string[];
+  sectors: string[];
+  locations: string[];
+  ticketRange: string;
+  minAmount: number;
+  maxAmount: number;
+  isDemoData: true;
+};
+
+export type InvestorActivityEvent = {
+  id: string;
+  eventType:
+    | 'Profile View'
+    | 'Portfolio View'
+    | 'Shortlist'
+    | 'Information Request'
+    | 'Expression of Interest'
+    | 'Actual Financing Offer';
+  investorName: string;
+  organization: string;
+  providerType: 'loan_investor' | 'vc';
+  timestamp: string;
+  sectionsOpened?: string[];
+  documentsOpened?: string[];
+  note: string;
+};
+
+export type PipelineDeal = {
+  id: string;
+  smeId: string;
+  businessName: string;
+  sector: string;
+  financingKind: FinancingKind;
+  category: string;
+  amount: number;
+  stage: 'Shortlisted' | 'Inquiry Sent' | 'Portfolio Reviewed' | 'Due Diligence' | 'Offer / Term Sheet';
+  updatedAt: string;
+};
+
+export const demoOpportunities: DemoOpportunityListing[] = [
+  {
+    id: 'opp-maya',
+    businessName: 'Maya Boutique',
+    sector: 'Retail and Wholesale',
+    location: 'Dhaka',
+    stage: 'Growing',
+    financingKind: 'debt',
+    financingCategory: 'Working Capital',
+    requiredAmount: 350000,
+    monthlyRevenue: 148500,
+    portfolioShared: true,
+    overview: 'Apparel & boutique retail with verified bKash merchant inflows and wholesale buyer orders.',
+    isDemoData: true,
+  },
+  {
+    id: 'opp-bogra-agro',
+    businessName: 'Bogra Agro Foods',
+    sector: 'Food Processing',
+    location: 'Bogura',
+    stage: 'Established',
+    financingKind: 'debt',
+    financingCategory: 'Invoice Financing',
+    requiredAmount: 850000,
+    monthlyRevenue: 420000,
+    portfolioShared: true,
+    overview: 'Packaged spices & mustard oil producer with confirmed super-shop purchase orders.',
+    isDemoData: true,
+  },
+  {
+    id: 'opp-narayanganj-knit',
+    businessName: 'Shitalakshya Knitwear',
+    sector: 'Garments and Textiles',
+    location: 'Narayanganj',
+    stage: 'Established',
+    financingKind: 'debt',
+    financingCategory: 'Equipment Financing',
+    requiredAmount: 1400000,
+    monthlyRevenue: 780000,
+    portfolioShared: false,
+    overview: 'Sub-contracting knitwear unit expanding automated cutting & finishing capacity.',
+    isDemoData: true,
+  },
+  {
+    id: 'opp-agrani-farm',
+    businessName: 'Padma Fresh Dairy & Agro',
+    sector: 'Agriculture',
+    location: 'Rajshahi',
+    stage: 'Growing',
+    financingKind: 'debt',
+    financingCategory: 'Agricultural Loan',
+    requiredAmount: 500000,
+    monthlyRevenue: 265000,
+    portfolioShared: true,
+    overview: 'Chilling hub and dairy collection network serving 60+ smallholder farms.',
+    isDemoData: true,
+  },
+  {
+    id: 'opp-eq-logistics',
+    businessName: 'Karnaphuli Cold Chain',
+    sector: 'Logistics',
+    location: 'Chattogram',
+    stage: 'Seed',
+    financingKind: 'equity',
+    financingCategory: 'Seed',
+    equityStage: 'Seed',
+    requiredAmount: 4500000,
+    monthlyRevenue: 520000,
+    portfolioShared: true,
+    overview: 'Tech-enabled refrigerated last-mile fleet connecting Chattogram ports to Dhaka distributors.',
+    isDemoData: true,
+  },
+  {
+    id: 'opp-eq-health',
+    businessName: 'Sebaghor Diagnostics Tech',
+    sector: 'Healthcare',
+    location: 'Dhaka',
+    stage: 'Pre-seed',
+    financingKind: 'equity',
+    financingCategory: 'Pre-seed',
+    equityStage: 'Pre-seed',
+    requiredAmount: 2500000,
+    monthlyRevenue: 190000,
+    portfolioShared: true,
+    overview: 'Clinic-to-lab sample logistics and digital pathology reporting platform.',
+    isDemoData: true,
+  },
+  {
+    id: 'opp-eq-saas',
+    businessName: 'DokanFlow Commerce',
+    sector: 'Technology',
+    location: 'Dhaka',
+    stage: 'Series A',
+    financingKind: 'equity',
+    financingCategory: 'Series A',
+    equityStage: 'Series A',
+    requiredAmount: 12000000,
+    monthlyRevenue: 1450000,
+    portfolioShared: false,
+    overview: 'B2B wholesale ordering & supplier settlement platform for 3,200+ retail stores.',
+    isDemoData: true,
+  },
+];
+
+export const demoCapitalProviders: DemoCapitalProvider[] = [
+  {
+    id: 'prov-padma',
+    name: 'Tanvir Rahman',
+    organization: 'Padma SME Growth Fund',
+    providerType: 'loan_investor',
+    categories: ['Working Capital', 'Invoice Financing', 'Trade Financing'],
+    sectors: ['Retail and Wholesale', 'Garments and Textiles', 'Food Processing'],
+    locations: ['Dhaka', 'Bogura', 'Narayanganj'],
+    ticketRange: '৳2,00,000 – ৳20,00,000',
+    minAmount: 200000,
+    maxAmount: 2000000,
+    isDemoData: true,
+  },
+  {
+    id: 'prov-delta',
+    name: 'Nadia Islam',
+    organization: 'Delta Factoring & Agro Credit',
+    providerType: 'loan_investor',
+    categories: ['Invoice Financing', 'Agricultural Loan', 'Equipment Financing'],
+    sectors: ['Agriculture', 'Food Processing', 'Manufacturing'],
+    locations: ['Dhaka', 'Bogura', 'Rajshahi', 'Chattogram'],
+    ticketRange: '৳1,00,000 – ৳15,00,000',
+    minAmount: 100000,
+    maxAmount: 1500000,
+    isDemoData: true,
+  },
+  {
+    id: 'prov-dhaka-vc',
+    name: 'Farhana Karim',
+    organization: 'Dhaka Frontier Ventures',
+    providerType: 'vc',
+    categories: ['Pre-seed', 'Seed', 'Series A'],
+    sectors: ['Technology', 'Logistics', 'Healthcare', 'Retail and Wholesale'],
+    locations: ['Dhaka', 'Chattogram'],
+    ticketRange: '৳15,00,000 – ৳1,50,00,000',
+    minAmount: 1500000,
+    maxAmount: 15000000,
+    isDemoData: true,
+  },
+  {
+    id: 'prov-bengal-eq',
+    name: 'Arifuzzaman Chowdhury',
+    organization: 'Bengal Growth Partners',
+    providerType: 'vc',
+    categories: ['Seed', 'Series A', 'Growth Capital'],
+    sectors: ['Manufacturing', 'Food Processing', 'Logistics', 'Education'],
+    locations: ['Dhaka', 'Chattogram', 'Narayanganj'],
+    ticketRange: '৳25,00,000 – ৳2,50,00,000',
+    minAmount: 2500000,
+    maxAmount: 25000000,
+    isDemoData: true,
+  },
+];
+
+export const initialActivityEvents: InvestorActivityEvent[] = [
+  {
+    id: 'act-1',
+    eventType: 'Portfolio View',
+    investorName: 'Tanvir Rahman',
+    organization: 'Padma SME Growth Fund',
+    providerType: 'loan_investor',
+    timestamp: 'Dec 02, 2026 · 4:15 PM',
+    sectionsOpened: ['Business Overview', 'Cash-Flow & P&L', 'Financial Documents'],
+    documentsOpened: ['bKash Merchant Statement (Nov 2026)'],
+    note: 'Reviewed 30-day revenue inflow and trade licence.',
+  },
+  {
+    id: 'act-2',
+    eventType: 'Shortlist',
+    investorName: 'Tanvir Rahman',
+    organization: 'Padma SME Growth Fund',
+    providerType: 'loan_investor',
+    timestamp: 'Dec 02, 2026 · 4:22 PM',
+    note: 'Added Maya Boutique to Working Capital shortlist.',
+  },
+  {
+    id: 'act-3',
+    eventType: 'Information Request',
+    investorName: 'Tanvir Rahman',
+    organization: 'Padma SME Growth Fund',
+    providerType: 'loan_investor',
+    timestamp: 'Dec 01, 2026 · 2:10 PM',
+    note: 'Requested Owner NID & 6-month Bank Statement.',
+  },
+  {
+    id: 'act-4',
+    eventType: 'Profile View',
+    investorName: 'Farhana Karim',
+    organization: 'Dhaka Frontier Ventures',
+    providerType: 'vc',
+    timestamp: 'Nov 30, 2026 · 11:05 AM',
+    note: 'Viewed public business summary.',
+  },
+  {
+    id: 'act-5',
+    eventType: 'Actual Financing Offer',
+    investorName: 'Nadia Islam',
+    organization: 'Delta Factoring BD',
+    providerType: 'loan_investor',
+    timestamp: 'Nov 29, 2026 · 5:30 PM',
+    note: 'Submitted 85% advance offer on Invoice #INV-2026-098 (৳12,500).',
+  },
+];
+
+export const initialPipelineDeals: PipelineDeal[] = [
+  {
+    id: 'pipe-1',
+    smeId: 'opp-maya',
+    businessName: 'Maya Boutique',
+    sector: 'Retail and Wholesale',
+    financingKind: 'debt',
+    category: 'Working Capital',
+    amount: 350000,
+    stage: 'Portfolio Reviewed',
+    updatedAt: 'Dec 02, 2026',
+  },
+  {
+    id: 'pipe-2',
+    smeId: 'opp-bogra-agro',
+    businessName: 'Bogra Agro Foods',
+    sector: 'Food Processing',
+    financingKind: 'debt',
+    category: 'Invoice Financing',
+    amount: 850000,
+    stage: 'Due Diligence',
+    updatedAt: 'Dec 01, 2026',
+  },
+  {
+    id: 'pipe-3',
+    smeId: 'opp-eq-logistics',
+    businessName: 'Karnaphuli Cold Chain',
+    sector: 'Logistics',
+    financingKind: 'equity',
+    category: 'Seed',
+    amount: 4500000,
+    stage: 'Inquiry Sent',
+    updatedAt: 'Dec 01, 2026',
+  },
+];
+
+export type SubscriptionFeatureRow = {
+  label: string;
+  free: boolean;
+  premium: boolean;
+};
+
+export type AccountSubscriptionConfig = {
+  accountType: AccountType;
+  title: string;
+  subtitle: string;
+  freePricePlaceholder: string;
+  premiumPricePlaceholder: string;
+  features: SubscriptionFeatureRow[];
+};
+
+export const SUBSCRIPTION_CONFIGS: Record<AccountType, AccountSubscriptionConfig> = {
+  sme: {
+    accountType: 'sme',
+    title: 'SME Business Plans',
+    subtitle: 'Organize records & build your portfolio free; upgrade for one-click sharing and investor intelligence.',
+    freePricePlaceholder: '৳0 / month',
+    premiumPricePlaceholder: 'Pricing TBD (Editable Config)',
+    features: [
+      { label: 'Business profile, transactions, income/expense & inventory', free: true, premium: true },
+      { label: 'Document uploads & Free Document Guidance System', free: true, premium: true },
+      { label: 'Missing-document indicators & status tracking', free: true, premium: true },
+      { label: 'Digital portfolio creation & live preview', free: true, premium: true },
+      { label: 'Basic financial summaries & opportunity discovery', free: true, premium: true },
+      { label: 'Basic investor-view notifications & all investor inquiries', free: true, premium: true },
+      { label: 'One-click portfolio sharing with investors', free: false, premium: true },
+      { label: 'Algorithmic recommendations to relevant investor niches', free: false, premium: true },
+      { label: 'Featured listings & priority placement', free: false, premium: true },
+      { label: 'Detailed investor intelligence (identity, sections & docs opened)', free: false, premium: true },
+      { label: 'Advanced funding-readiness & personalized prep reports', free: false, premium: true },
+      { label: 'Downloadable business reports & full sharing access history', free: false, premium: true },
+    ],
+  },
+  loan_investor: {
+    accountType: 'loan_investor',
+    title: 'Loan Investor Plans',
+    subtitle: 'Discover debt-ready SMEs free; unlock multi-SME comparison, advanced filters, and research reports.',
+    freePricePlaceholder: '৳0 / month',
+    premiumPricePlaceholder: 'Pricing TBD (Editable Config)',
+    features: [
+      { label: 'Investor profile & debt preference configuration', free: true, premium: true },
+      { label: 'Browse loan opportunities & shared SME portfolios', free: true, premium: true },
+      { label: 'Basic preference-based matching', free: true, premium: true },
+      { label: 'Shortlist businesses, send inquiries & basic pipeline', free: true, premium: true },
+      { label: 'Basic notifications', free: true, premium: true },
+      { label: 'Advanced SME discovery filters & broader recommendations', free: false, premium: true },
+      { label: 'Detailed business & portfolio analytics', free: false, premium: true },
+      { label: 'Side-by-side comparison of multiple SMEs', free: false, premium: true },
+      { label: 'Saved searches, automated alerts & advanced pipeline', free: false, premium: true },
+      { label: 'Downloadable investment research reports', free: false, premium: true },
+    ],
+  },
+  vc: {
+    accountType: 'vc',
+    title: 'Venture Capitalist (VC) Plans',
+    subtitle: 'Source equity startups free; upgrade for cross-stage comparisons, saved searches, and deal analytics.',
+    freePricePlaceholder: '৳0 / month',
+    premiumPricePlaceholder: 'Pricing TBD (Editable Config)',
+    features: [
+      { label: 'VC profile & equity stage preferences', free: true, premium: true },
+      { label: 'Browse equity opportunities & shared portfolios', free: true, premium: true },
+      { label: 'Basic preference-based matching', free: true, premium: true },
+      { label: 'Shortlist startups, send inquiries & basic deal pipeline', free: true, premium: true },
+      { label: 'Basic notifications', free: true, premium: true },
+      { label: 'Advanced startup discovery filters & broader deal flow', free: false, premium: true },
+      { label: 'Detailed startup analytics & cross-stage comparison', free: false, premium: true },
+      { label: 'Advanced deal tracking, saved searches & alerts', free: false, premium: true },
+      { label: 'Downloadable investment research reports', free: false, premium: true },
+    ],
+  },
+};
+
+export function computeCompatibilityMatch(params: {
+  targetFinancingKind: FinancingKind;
+  targetCategoryOrStage: string;
+  targetSector: string;
+  targetAmount: number;
+  targetLocation: string;
+  targetStage: string;
+  providerKind: FinancingKind;
+  providerCategories: string[];
+  providerSectors: string[];
+  providerMin: number;
+  providerMax: number;
+  providerLocations: string[];
+  providerStages?: string[];
+}): { compatible: boolean; scorePct: number; reasons: string[] } {
+  // 1. Strict Debt vs Equity separation — never mix incompatible financing types
+  if (params.targetFinancingKind !== params.providerKind) {
+    return { compatible: false, scorePct: 0, reasons: ['Incompatible financing type (Debt vs Equity)'] };
+  }
+
+  let score = 30;
+  const reasons: string[] = [
+    params.providerKind === 'debt' ? 'Debt financing match' : 'Equity investment match',
+  ];
+
+  if (params.providerCategories.includes(params.targetCategoryOrStage)) {
+    score += 25;
+    reasons.push(`Matches ${params.targetCategoryOrStage}`);
+  }
+  if (params.providerSectors.includes(params.targetSector)) {
+    score += 20;
+    reasons.push(`Sector: ${params.targetSector}`);
+  }
+  if (params.targetAmount >= params.providerMin && params.targetAmount <= params.providerMax) {
+    score += 15;
+    reasons.push('Amount within range');
+  }
+  if (params.providerLocations.includes(params.targetLocation)) {
+    score += 10;
+    reasons.push(`Location: ${params.targetLocation}`);
+  }
+  if (params.providerStages && params.providerStages.includes(params.targetStage)) {
+    score = Math.min(100, score + 5);
+  }
+
+  return { compatible: true, scorePct: Math.min(100, score), reasons };
+}

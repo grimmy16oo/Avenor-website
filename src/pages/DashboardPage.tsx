@@ -24,6 +24,8 @@ import { BDT, cashflow, type CustomerDue, type PaymentMethod, type SupplierPayab
 import { Heading, Metric } from "../components/ui/shared";
 import CashFlowChart from "../components/CashFlowChart";
 import VoicePage from "./VoicePage";
+import InvestorDashboardView from "../components/InvestorDashboardView";
+import { useAvenor } from "../context/AvenorStore";
 
 type DashboardProps = {
   language: "bn" | "en";
@@ -39,7 +41,15 @@ type DashboardProps = {
 };
 const overdueDays = (value: string) => Number.parseInt(value, 10) || 0;
 
-export default function Dashboard({
+export default function Dashboard(props: DashboardProps) {
+  const { accountType } = useAvenor();
+  if (accountType !== "sme") {
+    return <InvestorDashboardView />;
+  }
+  return <SmeDashboard {...props} />;
+}
+
+function SmeDashboard({
   language,
   setLanguage,
   setModal,

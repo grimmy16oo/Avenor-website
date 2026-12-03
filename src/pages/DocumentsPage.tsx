@@ -250,8 +250,8 @@ export default function DocumentsPage({
         title={bn ? 'ডকুমেন্টস' : 'Documents'}
         sub={
           bn
-            ? 'ব্যবসায়িক কাগজপত্র সংরক্ষণ করুন, বাংলা/ইংরেজি তথ্য উদ্ধার করুন এবং তহবিলের প্রস্তুতি জানুন।'
-            : 'Build a verified SME record, review Bangla & English document extractions, and close funding document gaps.'
+            ? 'ব্যবসায়িক নথি সংরক্ষণ ও তহবিল প্রস্তুতি দেখুন।'
+            : 'Organize records, review extractions, and track readiness.'
         }
         action={
           <div className="vault-upload-controls">

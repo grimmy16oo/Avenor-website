@@ -34,3 +34,11 @@ npm run dev
 - React Router
 - Tailwind CSS 4 + DaisyUI
 - Recharts and Lucide icons
+
+## AI tools and APIs
+
+OpenAI Codex was used to review and update this repository's README and add its license. The application does not integrate with AI tools or AI APIs.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
